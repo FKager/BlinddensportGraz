@@ -7,6 +7,7 @@ import com.vaadin.flow.component.datepicker.DatePicker;
 import com.vaadin.flow.component.dialog.Dialog;
 import com.vaadin.flow.component.formlayout.FormLayout;
 import com.vaadin.flow.component.grid.Grid;
+import com.vaadin.flow.component.html.H2;
 import com.vaadin.flow.component.html.Paragraph;
 import com.vaadin.flow.component.orderedlayout.FlexComponent;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
@@ -22,11 +23,13 @@ import it.a11y.blindensport.webui.club.ClubModels;
 import it.a11y.blindensport.webui.club.ClubModels.BudgetEntry;
 import it.a11y.blindensport.webui.club.ClubModels.ClubEvent;
 import it.a11y.blindensport.webui.club.ClubStore;
+import it.a11y.blindensport.webui.club.PraeEventCosts;
 import jakarta.inject.Inject;
 
 import java.math.BigDecimal;
 import java.text.NumberFormat;
 import java.time.LocalDate;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
@@ -48,11 +51,14 @@ public class BudgetView extends AdminView {
     private List<BudgetEntry> entries = List.of();
     private List<ClubEvent> events = List.of();
     private Map<String, ClubEvent> eventsById = Map.of();
+    private final Grid<PraeEventCosts.Row> praeGrid = GermanUi.grid();
+    private final Paragraph praeTotal = new Paragraph();
+    /** PRAE rows per year, read once per refresh. */
+    private final Map<Integer, List<PraeEventCosts.Row>> praeByYear = new HashMap<>();
 
     @Inject
     public BudgetView(AdminSessions sessions) {
         super(sessions, "Vereinsbudget");
-        setSizeFull();
         year.setLabel("Jahr");
         year.addValueChangeListener(e -> applyFilter());
         Button add = new Button("Neuer Eintrag", e -> open(null));
@@ -88,9 +94,20 @@ public class BudgetView extends AdminView {
         }).setHeader("Aktionen").setAutoWidth(true).setFlexGrow(0).setFrozenToEnd(true);
         grid.setEmptyStateText("Keine Einträge in diesem Jahr.");
         grid.getElement().setAttribute("aria-label", "Budgeteinträge");
-        grid.setSizeFull();
-        add(toolbar, totals, grid);
-        setFlexGrow(1, grid);
+        grid.setAllRowsVisible(true);
+
+        praeGrid.addColumn(r -> GermanUi.DAY.format(r.event().startDate().atZone(CLUB_ZONE))).setHeader("Datum")
+                .setAutoWidth(true).setFlexGrow(0);
+        praeGrid.addColumn(r -> r.event().title()).setHeader("Veranstaltung").setFlexGrow(1).setRowHeader(true);
+        praeGrid.addColumn(r -> r.event().typeName()).setHeader("Art").setAutoWidth(true);
+        praeGrid.addColumn(r -> EURO.format(r.amount())).setHeader("PRAE").setAutoWidth(true)
+                .setTextAlign(com.vaadin.flow.component.grid.ColumnTextAlign.END);
+        praeGrid.setEmptyStateText("In diesem Jahr ist bei keiner Veranstaltung PRAE eingetragen.");
+        praeGrid.getElement().setAttribute("aria-label", "PRAE nach Veranstaltung");
+        praeGrid.setAllRowsVisible(true);
+        praeTotal.getStyle().set("font-weight", "600");
+
+        add(toolbar, totals, new H2("Einträge"), grid, new H2("PRAE nach Veranstaltung"), praeTotal, praeGrid);
     }
 
     @Override
@@ -99,9 +116,11 @@ public class BudgetView extends AdminView {
         entries = store.budget();
         events = store.events();
         eventsById = events.stream().collect(Collectors.toMap(ClubEvent::id, Function.identity()));
+        praeByYear.clear();
         int current = LocalDate.now(CLUB_ZONE).getYear();
         List<Integer> years = java.util.stream.Stream.concat(java.util.stream.Stream.of(current),
-                        entries.stream().map(b -> b.date().atZone(CLUB_ZONE).getYear()))
+                        java.util.stream.Stream.concat(entries.stream().map(b -> b.date().atZone(CLUB_ZONE).getYear()),
+                                events.stream().map(e -> e.startDate().atZone(CLUB_ZONE).getYear())))
                 .distinct().sorted(java.util.Comparator.reverseOrder()).toList();
         Integer selected = year.getValue();
         year.setItems(years);
@@ -125,6 +144,27 @@ public class BudgetView extends AdminView {
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
         totals.setText("Einnahmen " + EURO.format(income) + " · Ausgaben " + EURO.format(expenses)
                 + " · Saldo " + EURO.format(income.subtract(expenses)));
+        showPrae(y);
+    }
+
+    /** Events, trainings and tournaments of the year with PRAE, by date (app: BudgetView "PRAE nach Veranstaltung"). */
+    private void showPrae(Integer y) {
+        if (y == null) {
+            praeGrid.setItems(List.of());
+            praeTotal.setText("");
+            return;
+        }
+        if (!praeByYear.containsKey(y)) {
+            List<String> ids = PraeEventCosts.eventsOf(y, events).stream().map(ClubEvent::id).toList();
+            List<PraeEventCosts.Row> rows = attempt("Laden",
+                    () -> PraeEventCosts.rows(y, events, ids.isEmpty() ? List.of() : store().attendances(ids)));
+            if (rows != null) {
+                praeByYear.put(y, rows);
+            }
+        }
+        List<PraeEventCosts.Row> rows = praeByYear.getOrDefault(y, List.of());
+        praeGrid.setItems(rows);
+        praeTotal.setText("PRAE gesamt " + EURO.format(PraeEventCosts.total(rows)));
     }
 
     private void open(BudgetEntry b) {
