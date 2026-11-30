@@ -8,6 +8,8 @@ import com.vaadin.flow.component.dialog.Dialog;
 import com.vaadin.flow.component.formlayout.FormLayout;
 import com.vaadin.flow.component.grid.Grid;
 import com.vaadin.flow.component.html.H2;
+import com.vaadin.flow.component.html.ListItem;
+import com.vaadin.flow.component.html.UnorderedList;
 import com.vaadin.flow.component.html.Paragraph;
 import com.vaadin.flow.component.orderedlayout.FlexComponent;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
@@ -53,6 +55,8 @@ public class BudgetView extends AdminView {
     private Map<String, ClubEvent> eventsById = Map.of();
     private final Grid<PraeEventCosts.Row> praeGrid = GermanUi.grid();
     private final Paragraph praeTotal = new Paragraph();
+    /** Total per category, like the app's sections with their "Gesamt" rows. */
+    private final UnorderedList categoryTotals = new UnorderedList();
     /** PRAE rows per year, read once per refresh. */
     private final Map<Integer, List<PraeEventCosts.Row>> praeByYear = new HashMap<>();
 
@@ -107,7 +111,8 @@ public class BudgetView extends AdminView {
         praeGrid.setAllRowsVisible(true);
         praeTotal.getStyle().set("font-weight", "600");
 
-        add(toolbar, totals, new H2("Einträge"), grid, new H2("PRAE nach Veranstaltung"), praeTotal, praeGrid);
+        categoryTotals.getElement().setAttribute("aria-label", "Summen nach Kategorie");
+        add(toolbar, new H2("Überblick"), totals, categoryTotals, new H2("Einträge"), grid, new H2("PRAE nach Veranstaltung"), praeTotal, praeGrid);
     }
 
     @Override
@@ -138,21 +143,39 @@ public class BudgetView extends AdminView {
         List<BudgetEntry> shown = entries.stream()
                 .filter(b -> y == null || b.date().atZone(CLUB_ZONE).getYear() == y).toList();
         grid.setItems(shown);
-        BigDecimal income = shown.stream().filter(BudgetEntry::isIncome).map(BudgetEntry::amount)
-                .reduce(BigDecimal.ZERO, BigDecimal::add);
-        BigDecimal expenses = shown.stream().filter(b -> !b.isIncome()).map(BudgetEntry::amount)
-                .reduce(BigDecimal.ZERO, BigDecimal::add);
+        List<PraeEventCosts.Row> prae = praeRows(y);
+        praeGrid.setItems(prae);
+        BigDecimal praeSum = PraeEventCosts.total(prae);
+        praeTotal.setText("PRAE gesamt " + EURO.format(praeSum));
+
+        // Same figures as the app's BudgetSummary: PRAE counts as an event cost and as an expense.
+        BigDecimal income = sum(shown, BudgetEntry::isIncome);
+        BigDecimal expenses = sum(shown, b -> !b.isIncome()).add(praeSum);
         totals.setText("Einnahmen " + EURO.format(income) + " · Ausgaben " + EURO.format(expenses)
                 + " · Saldo " + EURO.format(income.subtract(expenses)));
-        showPrae(y);
+
+        BigDecimal loggedEventCost = sum(shown, b -> "eventCost".equals(b.category()));
+        categoryTotals.removeAll();
+        categoryTotals.add(
+                new ListItem(label("fixedSubsidy") + ": " + EURO.format(sum(shown, b -> "fixedSubsidy".equals(b.category())))),
+                new ListItem(label("donation") + ": " + EURO.format(sum(shown, b -> "donation".equals(b.category())))),
+                new ListItem("Kosten Veranstaltungen: " + EURO.format(loggedEventCost.add(praeSum))
+                        + " (Einträge " + EURO.format(loggedEventCost) + ", PRAE " + EURO.format(praeSum) + ")"),
+                new ListItem(label("otherExpense") + ": " + EURO.format(sum(shown, b -> "otherExpense".equals(b.category())))));
+    }
+
+    private static String label(String category) {
+        return ClubModels.BUDGET_CATEGORIES.getOrDefault(category, category);
+    }
+
+    private static BigDecimal sum(List<BudgetEntry> rows, java.util.function.Predicate<BudgetEntry> which) {
+        return rows.stream().filter(which).map(BudgetEntry::amount).reduce(BigDecimal.ZERO, BigDecimal::add);
     }
 
     /** Events, trainings and tournaments of the year with PRAE, by date (app: BudgetView "PRAE nach Veranstaltung"). */
-    private void showPrae(Integer y) {
+    private List<PraeEventCosts.Row> praeRows(Integer y) {
         if (y == null) {
-            praeGrid.setItems(List.of());
-            praeTotal.setText("");
-            return;
+            return List.of();
         }
         if (!praeByYear.containsKey(y)) {
             List<String> ids = PraeEventCosts.eventsOf(y, events).stream().map(ClubEvent::id).toList();
@@ -162,9 +185,7 @@ public class BudgetView extends AdminView {
                 praeByYear.put(y, rows);
             }
         }
-        List<PraeEventCosts.Row> rows = praeByYear.getOrDefault(y, List.of());
-        praeGrid.setItems(rows);
-        praeTotal.setText("PRAE gesamt " + EURO.format(PraeEventCosts.total(rows)));
+        return praeByYear.getOrDefault(y, List.of());
     }
 
     private void open(BudgetEntry b) {
