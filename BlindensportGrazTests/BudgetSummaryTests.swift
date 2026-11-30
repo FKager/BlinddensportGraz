@@ -74,4 +74,36 @@ final class BudgetSummaryTests: XCTestCase {
         XCTAssertEqual(summary.totalIncome, 0, "an unrecognized category must never be counted as income")
         XCTAssertEqual(summary.totalLoggedExpense, 150, "an unrecognized category must still be counted, not silently dropped")
     }
+
+    func testPraeEventsListsEachEventOnceWithItsTotalSortedByDate() throws {
+        let config = ModelConfiguration(schema: AppModelSchema.schema, isStoredInMemoryOnly: true, cloudKitDatabase: .none)
+        let context = ModelContext(try ModelContainer(for: AppModelSchema.schema, configurations: [config]))
+        let team = Team(name: "A", sport: "Torball")
+        context.insert(team)
+        let coach = TeamMembership(member: Member(firstName: "Sam", lastName: "Mahler"), team: team)
+        let helper = TeamMembership(member: Member(firstName: "Kim", lastName: "Berg"), team: team)
+        context.insert(coach)
+        context.insert(helper)
+        let june = Training(title: "Juni-Training", sport: "Torball", location: "Graz", startDate: date(2026, 6), teams: [team])
+        let march = Training(title: "März-Training", sport: "Torball", location: "Graz", startDate: date(2026, 3), teams: [team])
+        let noPrae = Training(title: "Ohne PRAE", sport: "Torball", location: "Graz", startDate: date(2026, 4), teams: [team])
+        let lastYear = Training(title: "Vorjahr", sport: "Torball", location: "Graz", startDate: date(2025, 5), teams: [team])
+        [june, march, noPrae, lastYear].forEach { context.insert($0) }
+        let attendances = [
+            Attendance(event: june, membership: coach, attended: true, praeAmount: 40),
+            Attendance(event: june, membership: helper, attended: true, praeAmount: 20),
+            Attendance(event: march, membership: coach, attended: true, praeAmount: 30),
+            Attendance(event: noPrae, membership: coach, attended: true),
+            Attendance(event: lastYear, membership: coach, attended: true, praeAmount: 99)
+        ]
+        attendances.forEach { context.insert($0) }
+        try context.save()
+
+        let rows = BudgetSummary.praeEvents(year: 2026, attendances: attendances)
+
+        XCTAssertEqual(rows.map(\.title), ["März-Training", "Juni-Training"], "by date, only 2026 events with PRAE")
+        XCTAssertEqual(rows.map(\.amount), [30, 60], "one row per event with the sum of its PRAE amounts")
+        XCTAssertEqual(rows.map(\.amount).reduce(0, +),
+                       BudgetSummary.summary(year: 2026, entries: [], attendances: attendances).praeTotal)
+    }
 }

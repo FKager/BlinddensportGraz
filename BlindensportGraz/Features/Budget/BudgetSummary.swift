@@ -51,6 +51,33 @@ enum BudgetSummary {
         )
     }
 
+    /// One event, training or tournament with PRAE amounts entered.
+    struct PraeEventCost: Identifiable, Equatable {
+        let id: UUID
+        let date: Date
+        let title: String
+        let typeName: String
+        let amount: Double
+    }
+
+    /// Events of `year` whose attendances carry a PRAE amount, sorted by
+    /// date (oldest first), each with its PRAE total. Same year rule as
+    /// `summary` (event start date), so the rows add up to `praeTotal`.
+    static func praeEvents(year: Int, attendances: [Attendance],
+                           calendar: Calendar = .current) -> [PraeEventCost] {
+        var totals: [UUID: (event: SportEvent, amount: Double)] = [:]
+        for attendance in attendances {
+            guard let amount = attendance.praeAmount,
+                  isIn(year, attendance.event.startDate, calendar) else { continue }
+            let event = attendance.event
+            totals[event.id, default: (event, 0)].amount += amount
+        }
+        return totals.values
+            .map { PraeEventCost(id: $0.event.id, date: $0.event.startDate, title: $0.event.title,
+                                 typeName: $0.event.typeName, amount: $0.amount) }
+            .sorted { ($0.date, $0.title) < ($1.date, $1.title) }
+    }
+
     private static func isIn(_ year: Int, _ date: Date, _ calendar: Calendar) -> Bool {
         calendar.component(.year, from: date) == year
     }
