@@ -125,6 +125,8 @@ class ActivityOverviewTest {
         assertFalse(sheet.contains("r=\"B3\""), "one-day event: no end date");
         assertTrue(sheet.contains("<autoFilter ref=\"A1:F3\"/>"), sheet);
         assertTrue(parts.get("xl/workbook.xml").contains("name=\"Aktivitäten 2026\""));
+        assertTrue(parts.get("xl/workbook.xml").contains("'Aktivitäten 2026'!$A$1:$F$3</definedName>"),
+                "hidden filter range matches the autoFilter");
         assertEquals("Vereinsaktivitäten 2026.xlsx", ActivityOverviewXlsx.fileName(2026));
     }
 

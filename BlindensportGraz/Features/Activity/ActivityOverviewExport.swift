@@ -8,7 +8,8 @@ import ZIPFoundation
 enum ActivityOverviewExporter {
     static let headers = ["Datum", "Bis", "Name", "Art", "Teilnehmer", "Notiz"]
 
-    static func export(year: Int, rows: [ActivityOverview.Row], calendar: Calendar = .current) throws -> URL {
+    static func export(year: Int, rows: [ActivityOverview.Row],
+                       calendar: Calendar = ActivityOverview.clubCalendar) throws -> URL {
         let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         let url = folder.appendingPathComponent("Vereinsaktivitäten \(year).xlsx")
@@ -16,7 +17,7 @@ enum ActivityOverviewExporter {
         let parts: [(String, String)] = [
             ("[Content_Types].xml", contentTypes),
             ("_rels/.rels", rootRels),
-            ("xl/workbook.xml", workbook(sheetName: "Aktivitäten \(year)")),
+            ("xl/workbook.xml", workbook(sheetName: "Aktivitäten \(year)", lastRow: rows.count + 1)),
             ("xl/_rels/workbook.xml.rels", workbookRels),
             ("xl/styles.xml", styles),
             ("xl/worksheets/sheet1.xml", sheet(rows: rows, calendar: calendar)),
@@ -57,8 +58,7 @@ enum ActivityOverviewExporter {
             cells += text(column: 5, row: r, row.notes, style: 3)
             xml += "<row r=\"\(r)\">\(cells)</row>"
         }
-        let lastRow = max(rows.count + 1, 1)
-        xml += "</sheetData><autoFilter ref=\"A1:F\(lastRow)\"/></worksheet>"
+        xml += "</sheetData><autoFilter ref=\"A1:F\(rows.count + 1)\"/></worksheet>"
         return xml
     }
 
@@ -88,13 +88,14 @@ enum ActivityOverviewExporter {
 
     // MARK: - Fixed parts
 
-    private static func workbook(sheetName: String) -> String {
+    /// The hidden filter range matches the sheet's autoFilter (header and all rows).
+    static func workbook(sheetName: String, lastRow: Int) -> String {
         """
         <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
         <workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" \
         xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">\
         <sheets><sheet name="\(XMLText.escape(sheetName))" sheetId="1" r:id="rId1"/></sheets>\
-        <definedNames><definedName name="_xlnm._FilterDatabase" localSheetId="0" hidden="1">'\(XMLText.escape(sheetName))'!$A$1:$F$1</definedName></definedNames>\
+        <definedNames><definedName name="_xlnm._FilterDatabase" localSheetId="0" hidden="1">'\(XMLText.escape(sheetName))'!$A$1:$F$\(lastRow)</definedName></definedNames>\
         </workbook>
         """
     }

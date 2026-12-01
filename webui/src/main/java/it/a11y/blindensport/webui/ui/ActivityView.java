@@ -42,6 +42,8 @@ public class ActivityView extends AdminView {
     private final Grid<ActivityOverview.Row> grid = GermanUi.grid();
     private final Paragraph count = new Paragraph();
     private final Anchor download;
+    /** The year on screen, for the download handler (it runs outside the UI lock, like ReportsView's request). */
+    private volatile Integer shownYear;
     private final AdminSessions sessions;
 
     @Inject
@@ -52,7 +54,7 @@ public class ActivityView extends AdminView {
         year.addValueChangeListener(e -> attempt("Laden", this::showYear));
         download = new Anchor(DownloadHandler.fromInputStream(event -> {
             AdminSession admin = UiSession.current(sessions).orElse(null);
-            Integer y = year.getValue();
+            Integer y = shownYear;
             if (admin == null || y == null || !admin.can(Permission.CLUB_MANAGE)) {
                 return DownloadResponse.error(403);
             }
@@ -106,6 +108,7 @@ public class ActivityView extends AdminView {
         AdminSession admin = session();
         List<ActivityOverview.Row> rows = ActivityOverview.load(y, store(admin), new MemberStore(admin.db()));
         grid.setItems(rows);
+        shownYear = y;
         count.setText(rows.size() == 1 ? "1 Aktivität in " + y : rows.size() + " Aktivitäten in " + y);
         GermanUi.label(download, "Aktivitäten " + y + " als Excel herunterladen");
     }

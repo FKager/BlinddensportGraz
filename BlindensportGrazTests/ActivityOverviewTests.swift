@@ -83,6 +83,26 @@ final class ActivityOverviewTests: XCTestCase {
         XCTAssertEqual(ActivityOverview.attendees(of: party), [maxIn.displayName, absentIn.displayName])
     }
 
+    func testYearsOfferEveryYearWithAnEventOrTournamentAndTheCurrentOne() throws {
+        let team = Team(name: "A", sport: "Torball")
+        context.insert(team)
+        let old = Tournament(title: "Alt", sport: "Torball", location: "Graz",
+                             startDate: date(2018, 5, 1), endDate: date(2018, 5, 1))
+        let training = Training(title: "T", sport: "Torball", location: "Graz", startDate: date(2015, 2, 1), teams: [team])
+        context.insert(old)
+        context.insert(training)
+        try context.save()
+
+        let years = ActivityOverview.years(events: try context.fetch(FetchDescriptor<SportEvent>()),
+                                           now: date(2026, 12, 1), calendar: calendar)
+
+        XCTAssertEqual(years, [2026, 2018], "trainings don't add a year")
+    }
+
+    func testTheClubCalendarIsVienna() {
+        XCTAssertEqual(ActivityOverview.clubCalendar.timeZone.identifier, "Europe/Vienna")
+    }
+
     func testExcelSerialIsTheLocalCalendarDay() {
         XCTAssertEqual(ActivityOverviewExporter.excelSerial(date(2026, 1, 1, hour: 0), calendar: calendar), 46023)
         XCTAssertEqual(ActivityOverviewExporter.excelSerial(date(2026, 1, 8, hour: 23), calendar: calendar), 46030)
@@ -114,6 +134,10 @@ final class ActivityOverviewTests: XCTestCase {
         XCTAssertFalse(sheet.contains("r=\"B3\""), "one-day event: no end date")
         XCTAssertTrue(sheet.contains("Mit Buffet"))
         XCTAssertTrue(sheet.contains("<autoFilter ref=\"A1:F3\"/>"))
+        var workbook = Data()
+        _ = try archive.extract(try XCTUnwrap(archive["xl/workbook.xml"])) { workbook.append($0) }
+        XCTAssertTrue(String(decoding: workbook, as: UTF8.self).contains("'Aktivitäten 2026'!$A$1:$F$3</definedName>"),
+                      "hidden filter range matches the autoFilter")
         for part in archive where part.path.hasSuffix(".xml") || part.path.hasSuffix(".rels") {
             var xml = Data()
             _ = try archive.extract(part) { xml.append($0) }

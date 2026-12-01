@@ -5,12 +5,16 @@ import SwiftUI
 struct ActivityRow: View {
     let row: ActivityOverview.Row
 
+    /// Days in the club's time zone, like the Excel file and the web UI.
     private var dateText: String {
-        let start = row.startDate.formatted(.dateTime.day().month().year())
-        guard row.endDate > row.startDate, !Calendar.current.isDate(row.endDate, inSameDayAs: row.startDate) else {
+        let calendar = ActivityOverview.clubCalendar
+        var style = Date.FormatStyle.dateTime.day().month().year()
+        style.timeZone = calendar.timeZone
+        let start = row.startDate.formatted(style)
+        guard row.endDate > row.startDate, !calendar.isDate(row.endDate, inSameDayAs: row.startDate) else {
             return start
         }
-        return "\(start) bis \(row.endDate.formatted(.dateTime.day().month().year()))"
+        return "\(start) bis \(row.endDate.formatted(style))"
     }
 
     var body: some View {

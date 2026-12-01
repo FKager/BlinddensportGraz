@@ -14,10 +14,28 @@ enum ActivityOverview {
         let notes: String
     }
 
-    static func rows(year: Int, events: [SportEvent], calendar: Calendar = .current) -> [Row] {
+    /// The club's calendar (Graz): years and days are counted in Vienna time,
+    /// as in the web UI and MCP, whatever time zone the phone is in.
+    static let clubCalendar: Calendar = {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(identifier: "Europe/Vienna") ?? .current
+        return calendar
+    }()
+
+    private static func isListed(_ event: SportEvent) -> Bool {
+        event.kind == "event" || event.kind == "tournament"
+    }
+
+    /// The years to offer: every year with an event or tournament, and the current one, newest first.
+    static func years(events: [SportEvent], now: Date = .now, calendar: Calendar = clubCalendar) -> [Int] {
+        var years = Set(events.filter(isListed).map { calendar.component(.year, from: $0.startDate) })
+        years.insert(calendar.component(.year, from: now))
+        return years.sorted(by: >)
+    }
+
+    static func rows(year: Int, events: [SportEvent], calendar: Calendar = clubCalendar) -> [Row] {
         let shown = events.filter { event in
-            let isListed = event.kind == "event" || event.kind == "tournament"
-            return isListed && calendar.component(.year, from: event.startDate) == year
+            isListed(event) && calendar.component(.year, from: event.startDate) == year
         }
         let rows: [Row] = shown.map { event in
             Row(id: event.id, startDate: event.startDate, endDate: event.endDate, title: event.title,

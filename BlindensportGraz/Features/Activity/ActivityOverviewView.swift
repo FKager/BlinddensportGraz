@@ -7,7 +7,7 @@ import SwiftData
 struct ActivityOverviewView: View {
     @Environment(\.modelContext) private var modelContext
     @Query(sort: \SportEvent.startDate) private var events: [SportEvent]
-    @State private var year = Calendar.current.component(.year, from: .now)
+    @State private var year = ActivityOverview.clubCalendar.component(.year, from: .now)
     @State private var exportFile: Result<URL, any Error>?
 
     private var rows: [ActivityOverview.Row] {
@@ -19,7 +19,7 @@ struct ActivityOverviewView: View {
         let eventsByID = Dictionary(events.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         List {
             Section(heading: "Jahr") {
-                NumberPicker("Jahr", value: $year, values: Array(2020...2100))
+                NumberPicker("Jahr", value: $year, values: ActivityOverview.years(events: events))
             }
             Section(heading: "Veranstaltungen und Turniere") {
                 if rows.isEmpty {

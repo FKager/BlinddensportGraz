@@ -30,7 +30,7 @@ public final class ActivityOverviewXlsx {
         LinkedHashMap<String, byte[]> parts = new LinkedHashMap<>();
         parts.put("[Content_Types].xml", bytes(CONTENT_TYPES));
         parts.put("_rels/.rels", bytes(ROOT_RELS));
-        parts.put("xl/workbook.xml", bytes(workbook(sheetName)));
+        parts.put("xl/workbook.xml", bytes(workbook(sheetName, rows.size() + 1)));
         parts.put("xl/_rels/workbook.xml.rels", bytes(WORKBOOK_RELS));
         parts.put("xl/styles.xml", bytes(STYLES));
         parts.put("xl/worksheets/sheet1.xml", bytes(sheet(rows)));
@@ -94,14 +94,15 @@ public final class ActivityOverviewXlsx {
         return xml.getBytes(StandardCharsets.UTF_8);
     }
 
-    private static String workbook(String sheetName) {
+    /** The hidden filter range matches the sheet's autoFilter (header and all rows). */
+    static String workbook(String sheetName, int lastRow) {
         String name = XlsxPatch.escape(sheetName);
         return "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n"
                 + "<workbook xmlns=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\" "
                 + "xmlns:r=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships\">"
                 + "<sheets><sheet name=\"" + name + "\" sheetId=\"1\" r:id=\"rId1\"/></sheets>"
                 + "<definedNames><definedName name=\"_xlnm._FilterDatabase\" localSheetId=\"0\" hidden=\"1\">'"
-                + name + "'!$A$1:$F$1</definedName></definedNames></workbook>";
+                + name + "'!$A$1:$F$" + lastRow + "</definedName></definedNames></workbook>";
     }
 
     private static final String CONTENT_TYPES = "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n"
