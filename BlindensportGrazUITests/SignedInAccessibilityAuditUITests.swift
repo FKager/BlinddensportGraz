@@ -37,6 +37,24 @@ final class SignedInAccessibilityAuditUITests: XCTestCase {
     func testClub() throws { try auditTab("Verein") }
     func testAccount() throws { try auditTab("Account") }
 
+    /// Vereinsbudget with the "PRAE nach Veranstaltung" list (sample PRAE in UITestMode).
+    func testBudget() throws {
+        app.tabBars.buttons["Mehr"].tap()
+        app.cells.containing(.staticText, identifier: "Verein").firstMatch.tap()
+        let link = app.buttons.containing(NSPredicate(format: "label CONTAINS 'Vereinsbudget'")).firstMatch
+        XCTAssertTrue(link.waitForExistence(timeout: 5))
+        link.tap()
+        let row = app.descendants(matching: .any)
+            .containing(NSPredicate(format: "label CONTAINS 'Torballtraining'")).firstMatch
+        if !row.waitForExistence(timeout: 3) { app.swipeUp() }
+        XCTAssertTrue(row.waitForExistence(timeout: 5), "PRAE row listed")
+        let shot = XCTAttachment(screenshot: app.screenshot())
+        shot.name = "Vereinsbudget"
+        shot.lifetime = .keepAlways
+        add(shot)
+        try app.auditAccessibility(test: name, ignoreTabBarGlass: true)
+    }
+
     func testTrainingDetail() throws {
         app.tabBars.buttons["Trainings"].tap()
         let row = app.buttons.containing(NSPredicate(format: "label CONTAINS 'Blindenfußballtraining'")).firstMatch

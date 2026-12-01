@@ -11168,6 +11168,55 @@
       "related_bugs": [],
       "occurrences": 1,
       "last_seen": "2026-11-22T12:00:00.000Z"
+    },
+    {
+      "id": "bug-663",
+      "timestamp": "2026-11-30T19:39:26.362Z",
+      "error_message": "Significant refactor of ",
+      "file": "BlindensportGraz/Features/Budget/BudgetView.swift",
+      "root_cause": "12 lines replaced/restructured",
+      "fix": "Rewrote 17→3 lines (12 removed)",
+      "tags": [
+        "auto-detected",
+        "refactor",
+        "swift"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-11-30T19:39:26.362Z"
+    },
+    {
+      "id": "bug-664",
+      "timestamp": "2026-11-30T21:12:00+01:00",
+      "error_message": "iOS a11y audit (scripts/a11y-audit.sh) failed twice on untouched screens: 'Failed to tap … No matches found', 'Invalid target app' (accessibilityAudit -902), random hit-area findings on tab bar buttons",
+      "file": "scripts/a11y-audit.sh",
+      "root_cause": "Audit Simulator in a bad state; failures differed between runs, none on changed screens",
+      "fix": "xcrun simctl shutdown + erase the audit Simulator (id printed by the script), rerun scripts/a11y-audit.sh --ios: passed light + dark",
+      "tags": [
+        "a11y-audit",
+        "simulator",
+        "flaky",
+        "pre-push"
+      ],
+      "related_bugs": [],
+      "occurrences": 2,
+      "last_seen": "2026-11-30T21:12:00+01:00"
+    },
+    {
+      "id": "bug-665",
+      "timestamp": "2026-11-30T21:11:43.322Z",
+      "error_message": "Significant refactor of ",
+      "file": "BlindensportGrazUITests/EditScreensAccessibilityAuditUITests.swift",
+      "root_cause": "2 lines replaced/restructured",
+      "fix": "Rewrote 3→15 lines (2 removed)",
+      "tags": [
+        "auto-detected",
+        "refactor",
+        "swift"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-11-30T21:11:43.322Z"
     }
   ]
 }

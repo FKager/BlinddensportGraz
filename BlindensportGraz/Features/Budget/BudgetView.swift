@@ -50,6 +50,8 @@ struct BudgetView: View {
                 }
             }
 
+            praeEventsSection
+
             categorySection(.fixedSubsidy)
             categorySection(.donation)
 
@@ -92,9 +94,30 @@ struct BudgetView: View {
         }
     }
 
+    /// Every event, training and tournament of the year with PRAE entered,
+    /// by date: date, name and PRAE cost.
+    private var praeEventsSection: some View {
+        Section(heading: "PRAE nach Veranstaltung") {
+            let rows = BudgetSummary.praeEvents(year: year, attendances: allAttendances)
+            if rows.isEmpty {
+                Text("Für \(String(year)) ist bei keiner Veranstaltung PRAE eingetragen.")
+                    .foregroundStyle(Theme.Palette.secondary)
+            } else {
+                ForEach(rows) { row in
+                    PraeEventRow(row: row)
+                }
+                HStack {
+                    Text("Gesamt").bold()
+                    Spacer()
+                    Text(summary.praeTotal, format: .currency(code: "EUR")).bold()
+                }
+            }
+        }
+    }
+
     @ViewBuilder
     private func categorySection(_ category: BudgetCategory) -> some View {
-        Section(category.displayLabel) {
+        Section(heading: LocalizedStringKey(category.displayLabel)) {
             let rows = filteredEntries(category)
             if rows.isEmpty {
                 Text("Für \(String(year)) wurden noch keine Einträge dieser Art erfasst.")

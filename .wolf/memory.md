@@ -4463,3 +4463,260 @@
 
 | Time | Action | File(s) | Outcome | ~Tokens |
 |------|--------|---------|---------|--------|
+
+## Session: 2026-11-20 00:08
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-11-21 08:43
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 08:49 | Edited BlindensportGraz/Sync/Supabase/SupabaseSync.swift | modified fetchChanged() | ~804 |
+| 08:49 | Edited BlindensportGraz/Sync/Supabase/SupabaseSync.swift | modified init() | ~88 |
+| 08:50 | Edited BlindensportGraz/Sync/Supabase/SupabaseSync.swift | modified isExpiredSession() | ~77 |
+| 08:50 | Edited BlindensportGraz/Sync/Supabase/SupabaseSync.swift | modified isDenied() | ~379 |
+| 08:50 | Edited BlindensportGraz/Sync/Supabase/SupabaseSync.swift | 5→10 lines | ~114 |
+| 08:50 | Edited BlindensportGraz/Sync/Supabase/SupabaseSync.swift | 2→3 lines | ~28 |
+| 08:51 | Created BlindensportGraz/Shared/ExportShareButton.swift | — | ~421 |
+| 08:51 | Edited BlindensportGraz/Services/MemberService.swift | modified recordApplicationSent() | ~198 |
+| 08:51 | Edited BlindensportGraz/Features/Members/GVSCApplicationView.swift | modified showError() | ~251 |
+| 08:52 | Created BlindensportGrazTests/SupabaseSyncPagingTests.swift | — | ~1230 |
+| 08:52 | Edited BlindensportGrazTests/SupabaseSyncRetryTests.swift | modified testAnExpiredTokenIsNotARefusal() | ~625 |
+| 08:52 | Created BlindensportGrazTests/ExportShareButtonTests.swift | — | ~236 |
+| 08:54 | Session end: 12 writes across 7 files (SupabaseSync.swift, ExportShareButton.swift, MemberService.swift, GVSCApplicationView.swift, SupabaseSyncPagingTests.swift) | 1 reads | ~13796 tok |
+| 08:56 | Edited webui/src/main/resources/application.properties | expanded (+12 lines) | ~246 |
+| 08:56 | Created webui/src/test/java/it/a11y/blindensport/webui/api/SecurityHeadersTest.java | — | ~374 |
+| 08:57 | Created webui/src/main/java/it/a11y/blindensport/webui/auth/SecurityHeaders.java | — | ~480 |
+| 08:58 | Session end: 15 writes across 10 files (SupabaseSync.swift, ExportShareButton.swift, MemberService.swift, GVSCApplicationView.swift, SupabaseSyncPagingTests.swift) | 1 reads | ~14975 tok |
+
+## Session: 2026-11-21 09:31
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 09:59 | Edited .github/workflows/ios-build-deploy.yml | expanded (+11 lines) | ~292 |
+| 10:00 | Edited BlindensportGraz/Models/TournamentInvitation.swift | modified attachmentProblem() | ~123 |
+| 10:01 | Created BlindensportGrazTests/TournamentInvitationLimitsTests.swift | — | ~834 |
+| 10:14 | Created webui/src/test/java/it/a11y/blindensport/webui/prae/PraeFixtureTest.java | — | ~1681 |
+| 10:17 | Session end: 4 writes across 4 files (ios-build-deploy.yml, TournamentInvitation.swift, TournamentInvitationLimitsTests.swift, PraeFixtureTest.java) | 0 reads | ~3119 tok |
+| 10:23 | Session end: 4 writes across 4 files (ios-build-deploy.yml, TournamentInvitation.swift, TournamentInvitationLimitsTests.swift, PraeFixtureTest.java) | 0 reads | ~3119 tok |
+| 10:35 | Session end: 4 writes across 4 files (ios-build-deploy.yml, TournamentInvitation.swift, TournamentInvitationLimitsTests.swift, PraeFixtureTest.java) | 0 reads | ~3119 tok |
+| 10:43 | Session end: 4 writes across 4 files (ios-build-deploy.yml, TournamentInvitation.swift, TournamentInvitationLimitsTests.swift, PraeFixtureTest.java) | 0 reads | ~3119 tok |
+| 10:44 | Session end: 4 writes across 4 files (ios-build-deploy.yml, TournamentInvitation.swift, TournamentInvitationLimitsTests.swift, PraeFixtureTest.java) | 0 reads | ~3119 tok |
+
+## Session: 2026-11-21 13:48
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-11-21 15:47
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 15:59 | Created webui/src/main/java/it/a11y/blindensport/webui/api/AccountsResource.java | — | ~1299 |
+| 15:59 | Created webui/src/main/java/it/a11y/blindensport/webui/members/MemberFillUpdate.java | — | ~2027 |
+| 16:01 | Created webui/src/test/java/it/a11y/blindensport/webui/api/TokenApiTest.java | — | ~2388 |
+| 16:06 | Created cli/src/main/java/it/a11y/blindensport/bsg/Bsg.java | — | ~2891 |
+| 16:08 | Created supabase/scripts/emergency-root.sql | — | ~594 |
+| 16:09 | Session end: 5 writes across 5 files (AccountsResource.java, MemberFillUpdate.java, TokenApiTest.java, Bsg.java, emergency-root.sql) | 0 reads | ~9856 tok |
+| 16:17 | Session end: 5 writes across 5 files (AccountsResource.java, MemberFillUpdate.java, TokenApiTest.java, Bsg.java, emergency-root.sql) | 0 reads | ~9856 tok |
+| 16:18 | Session end: 5 writes across 5 files (AccountsResource.java, MemberFillUpdate.java, TokenApiTest.java, Bsg.java, emergency-root.sql) | 0 reads | ~9856 tok |
+| 16:19 | Session end: 5 writes across 5 files (AccountsResource.java, MemberFillUpdate.java, TokenApiTest.java, Bsg.java, emergency-root.sql) | 0 reads | ~9856 tok |
+| 16:21 | Session end: 5 writes across 5 files (AccountsResource.java, MemberFillUpdate.java, TokenApiTest.java, Bsg.java, emergency-root.sql) | 0 reads | ~9856 tok |
+| 16:28 | Session end: 5 writes across 5 files (AccountsResource.java, MemberFillUpdate.java, TokenApiTest.java, Bsg.java, emergency-root.sql) | 0 reads | ~9856 tok |
+| 16:31 | Session end: 5 writes across 5 files (AccountsResource.java, MemberFillUpdate.java, TokenApiTest.java, Bsg.java, emergency-root.sql) | 0 reads | ~9856 tok |
+
+## Session: 2026-11-21 16:53
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-11-22 08:59
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 09:09 | Created webui/src/test/java/it/a11y/blindensport/webui/supabase/PostgrestPagingTest.java | — | ~1468 |
+| 09:26 | Created supabase/RESTORE.md | — | ~1220 |
+| 09:27 | Session end: 2 writes across 2 files (PostgrestPagingTest.java, RESTORE.md) | 0 reads | ~2881 tok |
+
+## Session: 2026-11-22 10:03
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-11-22 11:09
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-11-22 11:33
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-11-22 11:33
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-11-22 12:30
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-11-22 12:52
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-11-22 12:52
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-11-22 12:54
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-11-22 12:55
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-11-22 12:56
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-11-22 14:20
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 17:31 | Created scripts/a11y-audit.sh | — | ~2803 |
+| 17:42 | Session end: 1 writes across 1 files (a11y-audit.sh) | 3 reads | ~3003 tok |
+| 17:43 | Session end: 1 writes across 1 files (a11y-audit.sh) | 3 reads | ~3003 tok |
+| 17:55 | Session end: 1 writes across 1 files (a11y-audit.sh) | 3 reads | ~3003 tok |
+| 17:57 | Session end: 1 writes across 1 files (a11y-audit.sh) | 3 reads | ~3003 tok |
+| 18:21 | Session end: 1 writes across 1 files (a11y-audit.sh) | 3 reads | ~3003 tok |
+| 18:23 | Session end: 1 writes across 1 files (a11y-audit.sh) | 3 reads | ~3003 tok |
+| 18:28 | Session end: 1 writes across 1 files (a11y-audit.sh) | 3 reads | ~3003 tok |
+
+## Session: 2026-11-23 06:49
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-11-23 07:59
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-11-23 08:01
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-11-23 08:01
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-11-23 18:29
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-11-30 20:35
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-11-30 20:35
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 20:39 | Edited BlindensportGraz/Features/Budget/BudgetSummary.swift | modified praeEvents() | ~347 |
+| 20:39 | Edited BlindensportGraz/Features/Budget/BudgetView.swift | 1→3 lines | ~20 |
+| 20:39 | Edited BlindensportGraz/Features/Budget/BudgetView.swift | modified categorySection() | ~438 |
+| 20:39 | Created BlindensportGraz/Features/Budget/PraeEventRow.swift | — | ~313 |
+| 20:39 | Edited BlindensportGraz/Features/Budget/BudgetView.swift | removed 17 lines | ~27 |
+| 20:40 | Session end: 5 writes across 3 files (BudgetSummary.swift, BudgetView.swift, PraeEventRow.swift) | 0 reads | ~1226 tok |
+| 20:50 | Session end: 5 writes across 3 files (BudgetSummary.swift, BudgetView.swift, PraeEventRow.swift) | 0 reads | ~1226 tok |
+| 20:52 | Session end: 5 writes across 3 files (BudgetSummary.swift, BudgetView.swift, PraeEventRow.swift) | 0 reads | ~1226 tok |
+| 20:54 | Session end: 5 writes across 3 files (BudgetSummary.swift, BudgetView.swift, PraeEventRow.swift) | 0 reads | ~1226 tok |
+| 20:57 | Session end: 5 writes across 3 files (BudgetSummary.swift, BudgetView.swift, PraeEventRow.swift) | 0 reads | ~1226 tok |
+| 20:59 | Session end: 5 writes across 3 files (BudgetSummary.swift, BudgetView.swift, PraeEventRow.swift) | 0 reads | ~1226 tok |
+| 21:00 | Session end: 5 writes across 3 files (BudgetSummary.swift, BudgetView.swift, PraeEventRow.swift) | 0 reads | ~1226 tok |
+| 21:11 | Session end: 5 writes across 3 files (BudgetSummary.swift, BudgetView.swift, PraeEventRow.swift) | 0 reads | ~1226 tok |
+| 21:11 | Session end: 5 writes across 3 files (BudgetSummary.swift, BudgetView.swift, PraeEventRow.swift) | 0 reads | ~1226 tok |
+| 21:17 | Session end: 5 writes across 3 files (BudgetSummary.swift, BudgetView.swift, PraeEventRow.swift) | 3 reads | ~1226 tok |
+| 21:36 | Session end: 5 writes across 3 files (BudgetSummary.swift, BudgetView.swift, PraeEventRow.swift) | 4 reads | ~1226 tok |
+| 21:39 | Session end: 5 writes across 3 files (BudgetSummary.swift, BudgetView.swift, PraeEventRow.swift) | 4 reads | ~1226 tok |
+| 22:11 | Edited BlindensportGrazUITests/EditScreensAccessibilityAuditUITests.swift | expanded (+12 lines) | ~194 |
+| 22:16 | Session end: 6 writes across 4 files (BudgetSummary.swift, BudgetView.swift, PraeEventRow.swift, EditScreensAccessibilityAuditUITests.swift) | 6 reads | ~1433 tok |
+
+## Session: 2026-11-30 22:20
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-11-30 22:21
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-11-30 22:21
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-11-30 22:24
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-11-30 22:27
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-11-30 22:27
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-11-30 22:27
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-11-30 22:27
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-11-30 22:47
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 22:49 | Created build/wt-outbox/BlindensportGraz/Sync/OutboxStore.swift | — | ~1094 |
+| 22:49 | Created build/wt-outbox/BlindensportGrazTests/OutboxStoreTests.swift | — | ~1642 |
+| 22:51 | Session end: 2 writes across 2 files (OutboxStore.swift, OutboxStoreTests.swift) | 0 reads | ~2931 tok |
+| 22:55 | Session end: 2 writes across 2 files (OutboxStore.swift, OutboxStoreTests.swift) | 0 reads | ~2931 tok |
+
+## Session: 2026-11-30 22:57
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-11-30 22:57
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-12-01 04:50
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|

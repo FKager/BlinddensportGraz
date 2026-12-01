@@ -48,13 +48,23 @@ enum UITestMode {
             context.insert(admin)
             context.insert(team)
             context.insert(member)
-            context.insert(TeamMembership(user: admin, team: team, role: .coach))
+            let coach = TeamMembership(user: admin, team: team, role: .coach)
+            context.insert(coach)
             context.insert(TeamMembership(member: member, team: team))
             let party = SportEvent(title: "Vereinsfeier", sport: "", location: "Graz",
                                    startDate: tomorrow.addingTimeInterval(14 * 86_400),
                                    endDate: tomorrow.addingTimeInterval(14 * 86_400 + 3 * 3_600))
             party.kind = "event"
             context.insert(party)
+            // PRAE for Vereinsbudget › "PRAE nach Veranstaltung", in the current
+            // year so the list has a row (a past training stays off the schedule).
+            let year = Calendar.current.component(.year, from: .now)
+            let pastTraining = Training(title: "Torballtraining", sport: "Torball", location: "Graz",
+                                        startDate: Calendar.current.date(from: DateComponents(year: year, month: 1, day: 8,
+                                                                                              hour: 18)) ?? .now,
+                                        teams: [team])
+            context.insert(pastTraining)
+            context.insert(Attendance(event: pastTraining, membership: coach, attended: true, praeAmount: 30))
         }
         try? context.save()
     }

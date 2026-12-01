@@ -1,7 +1,7 @@
 # anatomy.md
 
-> Auto-maintained by OpenWolf. Last scanned: 2026-11-21T15:08:36.178Z
-> Files: 372 tracked | Anatomy hits: 0 | Misses: 0
+> Auto-maintained by OpenWolf. Last scanned: 2026-11-30T21:49:47.410Z
+> Files: 390 tracked | Anatomy hits: 0 | Misses: 0
 
 ## ../../../../private/tmp/claude-501/-Users-franz-dev-BlindensportGraz/2984f4bf-5d7b-4788-ad30-32ad8fdc94d7/scratchpad/
 
@@ -170,6 +170,15 @@
 ## .supergoal/ios-best-practices-review-vR4hEq/phases/
 
 
+## Added 2026-11-21 (bsg)
+
+- `.github/workflows/bsg-test.yml` — bsg tests on cli/ changes (~150 tok)
+- `cli/` — bsg command line tool: `Bsg.java` (picocli commands whoami, accounts list/set-role, members import [--fill]), `Api.java` (REST client, German errors), `Config.java` (URL/token resolution, token file chmod check), `BsgTest.java` (WireMock), `bsg` wrapper script, README (~4500 tok)
+- `supabase/scripts/emergency-root.sql` — make an account root when no root can sign in (dashboard SQL) (~450 tok)
+- `webui/.../api/AccountsResource.java` — GET /api/accounts, PUT /api/accounts/{id|email}/role (~900 tok)
+- `webui/.../members/MemberFillUpdate.java` — fill-only import (mode=fill) (~1100 tok)
+- `webui/src/test/.../mcp/TokenApiTest.java` — REST with personal tokens: access, roles, no protected read, no delete (~1800 tok)
+
 ## Added 2026-11-21 (review round 3)
 
 - `.github/workflows/rootcli-test.yml` — RootCLI + ClubSchema build/tests on change (~200 tok)
@@ -230,6 +239,11 @@
 
 ## BlindensportGraz/Features/Budget/
 
+- `BudgetSummary.swift` — Year finance totals + `praeEvents(year:attendances:)` (events with PRAE, per-event sum, by date) (~900 tok)
+- `BudgetSummary.swift` — / Year-scoped club finance summary — pure aggregation over `BudgetEntry` + (~1055 tok)
+- `BudgetView.swift` — / Admin-only club finance overview — pushed from the "Verein" tab's admin (~1764 tok)
+- `PraeEventRow.swift` — Vereinsbudget "PRAE nach Veranstaltung" row: name, date · type, PRAE cost; stacks from .xxLarge (~300 tok)
+- `PraeEventRow.swift` — / One row of Vereinsbudget › "PRAE nach Veranstaltung": name, date and (~313 tok)
 
 ## BlindensportGraz/Features/Catalog/
 
@@ -415,6 +429,10 @@
 - `TournamentInvitationLimitsTests.swift` — docx zip-bomb limit, attachmentProblem (~700 tok)
 - `XMLTextTests.swift` — XML escape incl. forbidden control chars (~150 tok)
 
+## BlindensportGrazUITests/
+
+- `EditScreensAccessibilityAuditUITests.swift` — / The accessibility audit on the edit screens (Bearbeiten), as the sample (~904 tok)
+
 ## BlindensportGrazWidgets/
 
 
@@ -481,6 +499,14 @@
 - `webui/.../club/PublicSchedule.java` — public_schedule read with no user (~400 tok)
 - `webui/.../ui/PublicHomeView.java` — Start page: upcoming events without an account (~800 tok)
 
+## build/wt-outbox/BlindensportGraz/Sync/
+
+- `OutboxStore.swift` — / The `PendingPush` outbox lives in its own store file, next to the main (~1094 tok)
+
+## build/wt-outbox/BlindensportGrazTests/
+
+- `OutboxStoreTests.swift` — Class: OutboxStoreTests (~1642 tok)
+
 ## cli/src/main/java/it/a11y/blindensport/bsg/
 
 - `Bsg.java` — bsg — Blindensport Graz on the command line. Works as the owner of a (~2891 tok)
@@ -499,8 +525,13 @@
 - `excelCheckboxes/manifest.ini` — NVDA add-on manifest. (~110 tok)
 - `tests/test_checkboxState.py` — Unit tests against fake Excel objects. (~900 tok)
 
+## scripts/
+
+- `a11y-audit.sh` — Accessibility audits for what changed, used by two hooks: (~2803 tok)
+
 ## supabase/
 
+- `RESTORE.md` — Restoring a production backup (~1144 tok)
 - `seed.sql` — LOCAL DEVELOPMENT ONLY (`supabase db reset`). Never pushed to the hosted (~338 tok)
 
 ## supabase/ (2026-11-10 additions)
@@ -616,6 +647,7 @@
 
 - `ClubModels.java` — Club data rows (supabase/migrations/20261013000001_club_data.sql) and the app's value conventions. (~1042 tok)
 - `ClubStore.java` — Teams, memberships, events (trainings / tournaments / events), (~3226 tok)
+- `PraeEventCosts.java` — Vereinsbudget "PRAE nach Veranstaltung": events of a year with PRAE, per-event total, by date (port of BudgetSummary.praeEvents) (~500 tok)
 - `TournamentDocuments.java` — A tournament's documents (invitation, schedule, results …): rows of (~2003 tok)
 
 ## webui/src/main/java/it/a11y/blindensport/webui/mcp/
@@ -684,7 +716,7 @@
 - `Announcer.java` — Status messages. Vaadin notifications live in an ARIA live region, so (~452 tok)
 - `AppShell.java` — Class: AppShell (~110 tok)
 - `AttendanceDialog.java` — Roll call for one training or tournament, like the app's (~1659 tok)
-- `BudgetView.java` — Club budget ("Vereinsbudget"): income and expenses per year, with balance. (~2561 tok)
+- `BudgetView.java` — Club budget ("Vereinsbudget"): income and expenses per year, with balance; "PRAE nach Veranstaltung" grid (attendances read per year) (~3200 tok)
 - `CatalogView.java` — Page "Sportarten und Veranstaltungsarten" (club.manage): grids, add/rename/(de)activate, Nach oben/unten (~1900 tok)
 - `CatalogView.java` — The club's sport list and event-type list (club.manage), tables sports and (~2807 tok)
 - `ChangeRequestsView.java` — Review members' proposed changes to their own entry (Annehmen / Ablehnen), like the app's Änderungsa (~2387 tok)
@@ -762,6 +794,10 @@
 - `TrainingsfrequenzlisteTest.java` — Port of the app's TrainingsfrequenzlisteCalculationTests plus the file's cells. (~3851 tok)
 - `TrainingsfrequenzlisteTest.java` — Port of the app's TrainingsfrequenzlisteCalculationTests plus the file's cells. (~2888 tok)
 
+## webui/src/test/java/it/a11y/blindensport/webui/supabase/
+
+- `PostgrestPagingTest.java` — PostgREST cuts every answer at max_rows (1000) without saying so; a read (~1468 tok)
+
 ## webui/src/test/java/it/a11y/blindensport/webui/ui/
 
 - `ChangeRequestDiffTest.java` — Class: ChangeRequestDiffTest (~476 tok)
@@ -770,13 +806,3 @@
 - `Storage.java` — Supabase Storage client (upload x-upsert, download, remove by prefixes) with the Postgrest identity (~600 tok)
 - `TournamentDocumentsTest.java` — Unit tests: content types, file-name cleaning, docx/pdf text (~700 tok)
 - `TrainingsfrequenzlisteViewTest.java` — Trainingsfrequenzliste page via Karibu against ReportsFixture (~900 tok)
-
-## Added 2026-11-21 (bsg)
-
-- `cli/` — bsg command line tool: `Bsg.java` (picocli commands whoami, accounts list/set-role, members import [--fill]), `Api.java` (REST client, German errors), `Config.java` (URL/token resolution, token file chmod check), `BsgTest.java` (WireMock), `bsg` wrapper script, README (~4500 tok)
-- `webui/.../api/AccountsResource.java` — GET /api/accounts, PUT /api/accounts/{id|email}/role (~900 tok)
-- `webui/.../members/MemberFillUpdate.java` — fill-only import (mode=fill) (~1100 tok)
-- `webui/src/test/.../mcp/TokenApiTest.java` — REST with personal tokens: access, roles, no protected read, no delete (~1800 tok)
-- `webui/src/test/.../members/MemberFillUpdateTest.java`, `api/OpenApiTest.java` (~700 tok)
-- `supabase/scripts/emergency-root.sql` — make an account root when no root can sign in (dashboard SQL) (~450 tok)
-- `.github/workflows/bsg-test.yml` — bsg tests on cli/ changes (~150 tok)

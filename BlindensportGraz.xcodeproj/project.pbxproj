@@ -335,6 +335,7 @@
 		FA28728B694E1C2F95F59FBD /* EventTeamsPicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = 19E7ED84747AEC52015385E2 /* EventTeamsPicker.swift */; };
 		FC302F8EC9364D315E9C939B /* TeamsListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7154617AC73153B53AD50528 /* TeamsListView.swift */; };
 		FD3BB97E4116C2B696F06170 /* GVSCApplicationFieldsSections.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1AD6E9541E9FC9CD234E402 /* GVSCApplicationFieldsSections.swift */; };
+		FE55066AD0ECC4F702914D20 /* PraeEventRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = C08D3C19C9D818B9E2EF9C07 /* PraeEventRow.swift */; };
 		FED82E89CE00AD20973C6096 /* TrainingService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 38CDC92DB796308418A01D10 /* TrainingService.swift */; };
 		FFAA709D32E3D8203AB7B91C /* EventMembershipService.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0549C44F61F00C4A6063F79 /* EventMembershipService.swift */; };
 /* End PBXBuildFile section */
@@ -635,6 +636,7 @@
 		BC961AA157869039D8FE5A08 /* WelcomeContent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WelcomeContent.swift; sourceTree = "<group>"; };
 		BD6090BB0FA5857BEA663BFC /* CalendarEventExport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CalendarEventExport.swift; sourceTree = "<group>"; };
 		BFF6AD4413D98E8D177B7A37 /* CatalogListsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CatalogListsView.swift; sourceTree = "<group>"; };
+		C08D3C19C9D818B9E2EF9C07 /* PraeEventRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PraeEventRow.swift; sourceTree = "<group>"; };
 		C0CC0743FD2D69A6D6D0FD4A /* SupabaseClientSingleton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SupabaseClientSingleton.swift; sourceTree = "<group>"; };
 		C318461C690D6B5CB14392C6 /* TrainingsfrequenzlisteCalculation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrainingsfrequenzlisteCalculation.swift; sourceTree = "<group>"; };
 		C40647222CF05835E56953CE /* EventParticipationService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EventParticipationService.swift; sourceTree = "<group>"; };
@@ -1128,6 +1130,7 @@
 				2A5FB5B7037057907DA0D6A2 /* BudgetView.swift */,
 				422A033FF7F782C561B72DA4 /* EditBudgetEntryView.swift */,
 				87347F71F4586B1D821950BC /* ExpenseReceiptViews.swift */,
+				C08D3C19C9D818B9E2EF9C07 /* PraeEventRow.swift */,
 			);
 			path = Budget;
 			sourceTree = "<group>";
@@ -1698,6 +1701,7 @@
 				64456A19FB310B862D636F3F /* PraeAmountRow.swift in Sources */,
 				2603FEB2A428FD464DDF6D56 /* PraeCalculation.swift in Sources */,
 				3FA99729C6C74C8747846A77 /* PraeCalculationView.swift in Sources */,
+				FE55066AD0ECC4F702914D20 /* PraeEventRow.swift in Sources */,
 				96D60328127F614E36AEA92D /* PraeExport.swift in Sources */,
 				79E22234F03126E6E5195392 /* PraeTotalRow.swift in Sources */,
 				3DE71EBEAED43B8D7FF89075 /* PraeTournamentCalculationView.swift in Sources */,
