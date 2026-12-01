@@ -55,6 +55,23 @@ final class SignedInAccessibilityAuditUITests: XCTestCase {
         try app.auditAccessibility(test: name, ignoreTabBarGlass: true)
     }
 
+    /// Verein › Aktivitäten (sample events/tournaments from UITestMode).
+    func testActivityOverview() throws {
+        app.tabBars.buttons["Mehr"].tap()
+        app.cells.containing(.staticText, identifier: "Verein").firstMatch.tap()
+        let link = app.buttons.containing(NSPredicate(format: "label CONTAINS 'Aktivitäten im Jahr'")).firstMatch
+        if !link.waitForExistence(timeout: 5) { app.swipeUp() }
+        XCTAssertTrue(link.waitForExistence(timeout: 5))
+        link.tap()
+        XCTAssertTrue(app.navigationBars["Aktivitäten"].waitForExistence(timeout: 5))
+        sleep(1)
+        let shot = XCTAttachment(screenshot: app.screenshot())
+        shot.name = "Aktivitäten"
+        shot.lifetime = .keepAlways
+        add(shot)
+        try app.auditAccessibility(test: name, ignoreTabBarGlass: true)
+    }
+
     func testTrainingDetail() throws {
         app.tabBars.buttons["Trainings"].tap()
         let row = app.buttons.containing(NSPredicate(format: "label CONTAINS 'Blindenfußballtraining'")).firstMatch

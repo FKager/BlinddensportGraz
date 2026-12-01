@@ -77,6 +77,12 @@ private struct VereinHubList: View {
                 }
             }
 
+            Section(heading: "Aktivitäten") {
+                NavigationLink(value: AppRoute.activityOverview) {
+                    Label("Aktivitäten im Jahr", systemImage: "calendar.badge.clock")
+                }
+            }
+
             Section(heading: "Finanzen") {
                 NavigationLink(value: AppRoute.budget) {
                     Label("Vereinsbudget", systemImage: "eurosign.bank.building")
