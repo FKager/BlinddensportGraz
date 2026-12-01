@@ -16,7 +16,7 @@ from playwright.sync_api import sync_playwright
 
 PUBLIC = ["", "login", "registrieren", "passwort-vergessen"]
 SIGNED_IN = ["uebersicht", "termine", "teams", "mitglieder", "aenderungsantraege", "konten",
-             "rollen", "protokoll", "sportarten", "budget", "abrechnung", "trainingsfrequenzliste",
+             "rollen", "protokoll", "sportarten", "budget", "aktivitaeten", "abrechnung", "trainingsfrequenzliste",
              "favoriten", "willkommen", "mcp-tokens"]
 TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]
 

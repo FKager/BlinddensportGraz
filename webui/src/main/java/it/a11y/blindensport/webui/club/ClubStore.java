@@ -4,6 +4,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import it.a11y.blindensport.webui.club.ClubModels.Attendance;
 import it.a11y.blindensport.webui.club.ClubModels.BudgetEntry;
 import it.a11y.blindensport.webui.club.ClubModels.ClubEvent;
+import it.a11y.blindensport.webui.club.ClubModels.EventMember;
 import it.a11y.blindensport.webui.club.ClubModels.Membership;
 import it.a11y.blindensport.webui.club.ClubModels.Team;
 import it.a11y.blindensport.webui.club.ClubModels.TrainingFavorite;
@@ -184,6 +185,18 @@ public final class ClubStore {
             List<String> batch = eventIds.subList(i, Math.min(eventIds.size(), i + ATTENDANCE_BATCH));
             db.select("attendances", ATTENDANCE_COLUMNS, Postgrest.in("event_id", batch))
                     .forEach(r -> result.add(attendance(r)));
+        }
+        return result;
+    }
+
+    /** The people picked for plain events (event_memberships), read in batches like attendances. */
+    public List<EventMember> eventMembers(List<String> eventIds) {
+        List<EventMember> result = new ArrayList<>();
+        for (int i = 0; i < eventIds.size(); i += ATTENDANCE_BATCH) {
+            List<String> batch = eventIds.subList(i, Math.min(eventIds.size(), i + ATTENDANCE_BATCH));
+            db.select("event_memberships", "id,event_id,member_id,user_id", Postgrest.in("event_id", batch))
+                    .forEach(r -> result.add(new EventMember(id(r), lower(r, "event_id"), lowerOrNull(r, "member_id"),
+                            lowerOrNull(r, "user_id"))));
         }
         return result;
     }
