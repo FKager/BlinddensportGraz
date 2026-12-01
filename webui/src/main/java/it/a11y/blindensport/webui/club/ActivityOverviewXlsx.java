@@ -1,0 +1,142 @@
+package it.a11y.blindensport.webui.club;
+
+import it.a11y.blindensport.webui.xlsx.XlsxPatch;
+
+import java.nio.charset.StandardCharsets;
+import java.time.LocalDate;
+import java.util.LinkedHashMap;
+import java.util.List;
+
+import static it.a11y.blindensport.webui.members.Dates.CLUB_ZONE;
+
+/**
+ * Verein › "Aktivitäten" as an Excel file, the same as the app's
+ * ActivityOverviewExporter: one sheet, a bold frozen header row with filter
+ * and one row per event or tournament — Datum, Bis (multi-day only), Name,
+ * Art, Teilnehmer, Notiz. Written from scratch (no template).
+ */
+public final class ActivityOverviewXlsx {
+    public static final List<String> HEADERS = List.of("Datum", "Bis", "Name", "Art", "Teilnehmer", "Notiz");
+
+    private ActivityOverviewXlsx() {
+    }
+
+    public static String fileName(int year) {
+        return "Vereinsaktivitäten " + year + ".xlsx";
+    }
+
+    public static byte[] of(int year, List<ActivityOverview.Row> rows) {
+        String sheetName = "Aktivitäten " + year;
+        LinkedHashMap<String, byte[]> parts = new LinkedHashMap<>();
+        parts.put("[Content_Types].xml", bytes(CONTENT_TYPES));
+        parts.put("_rels/.rels", bytes(ROOT_RELS));
+        parts.put("xl/workbook.xml", bytes(workbook(sheetName)));
+        parts.put("xl/_rels/workbook.xml.rels", bytes(WORKBOOK_RELS));
+        parts.put("xl/styles.xml", bytes(STYLES));
+        parts.put("xl/worksheets/sheet1.xml", bytes(sheet(rows)));
+        return XlsxPatch.zip(parts);
+    }
+
+    /** Style ids from STYLES: 1 header, 2 date, 3 wrapped text. */
+    static String sheet(List<ActivityOverview.Row> rows) {
+        StringBuilder xml = new StringBuilder("<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n"
+                + "<worksheet xmlns=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\">"
+                + "<sheetViews><sheetView workbookViewId=\"0\"><pane ySplit=\"1\" topLeftCell=\"A2\" activePane=\"bottomLeft\" state=\"frozen\"/></sheetView></sheetViews>"
+                + "<cols><col min=\"1\" max=\"2\" width=\"12\" customWidth=\"1\"/><col min=\"3\" max=\"3\" width=\"32\" customWidth=\"1\"/>"
+                + "<col min=\"4\" max=\"4\" width=\"20\" customWidth=\"1\"/><col min=\"5\" max=\"5\" width=\"50\" customWidth=\"1\"/>"
+                + "<col min=\"6\" max=\"6\" width=\"50\" customWidth=\"1\"/></cols><sheetData>");
+        xml.append("<row r=\"1\">");
+        for (int c = 0; c < HEADERS.size(); c++) {
+            xml.append(text(c, 1, HEADERS.get(c), 1));
+        }
+        xml.append("</row>");
+        for (int i = 0; i < rows.size(); i++) {
+            ActivityOverview.Row row = rows.get(i);
+            int r = i + 2;
+            LocalDate start = LocalDate.ofInstant(row.event().startDate(), CLUB_ZONE);
+            LocalDate end = LocalDate.ofInstant(row.event().endDate(), CLUB_ZONE);
+            xml.append("<row r=\"").append(r).append("\">").append(date(0, r, start));
+            if (end.isAfter(start)) {
+                xml.append(date(1, r, end));
+            }
+            xml.append(text(2, r, row.event().title(), 3))
+                    .append(text(3, r, row.typeName(), 3))
+                    .append(text(4, r, String.join(", ", row.attendees()), 3))
+                    .append(text(5, r, row.notes(), 3))
+                    .append("</row>");
+        }
+        xml.append("</sheetData><autoFilter ref=\"A1:F").append(rows.size() + 1).append("\"/></worksheet>");
+        return xml.toString();
+    }
+
+    /** Excel's day number (1900 date system): 1970-01-01 is day 25569. */
+    static long excelSerial(LocalDate day) {
+        return day.toEpochDay() + 25569;
+    }
+
+    private static String ref(int column, int row) {
+        return (char) ('A' + column) + Integer.toString(row);
+    }
+
+    private static String text(int column, int row, String value, int style) {
+        if (value == null || value.isEmpty()) {
+            return "";
+        }
+        return "<c r=\"" + ref(column, row) + "\" s=\"" + style + "\" t=\"inlineStr\"><is><t xml:space=\"preserve\">"
+                + XlsxPatch.escape(value) + "</t></is></c>";
+    }
+
+    private static String date(int column, int row, LocalDate day) {
+        return "<c r=\"" + ref(column, row) + "\" s=\"2\"><v>" + excelSerial(day) + "</v></c>";
+    }
+
+    private static byte[] bytes(String xml) {
+        return xml.getBytes(StandardCharsets.UTF_8);
+    }
+
+    private static String workbook(String sheetName) {
+        String name = XlsxPatch.escape(sheetName);
+        return "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n"
+                + "<workbook xmlns=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\" "
+                + "xmlns:r=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships\">"
+                + "<sheets><sheet name=\"" + name + "\" sheetId=\"1\" r:id=\"rId1\"/></sheets>"
+                + "<definedNames><definedName name=\"_xlnm._FilterDatabase\" localSheetId=\"0\" hidden=\"1\">'"
+                + name + "'!$A$1:$F$1</definedName></definedNames></workbook>";
+    }
+
+    private static final String CONTENT_TYPES = "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n"
+            + "<Types xmlns=\"http://schemas.openxmlformats.org/package/2006/content-types\">"
+            + "<Default Extension=\"rels\" ContentType=\"application/vnd.openxmlformats-package.relationships+xml\"/>"
+            + "<Default Extension=\"xml\" ContentType=\"application/xml\"/>"
+            + "<Override PartName=\"/xl/workbook.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml\"/>"
+            + "<Override PartName=\"/xl/worksheets/sheet1.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml\"/>"
+            + "<Override PartName=\"/xl/styles.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml\"/>"
+            + "</Types>";
+
+    private static final String ROOT_RELS = "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n"
+            + "<Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\">"
+            + "<Relationship Id=\"rId1\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument\" Target=\"xl/workbook.xml\"/>"
+            + "</Relationships>";
+
+    private static final String WORKBOOK_RELS = "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n"
+            + "<Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\">"
+            + "<Relationship Id=\"rId1\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet\" Target=\"worksheets/sheet1.xml\"/>"
+            + "<Relationship Id=\"rId2\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles\" Target=\"styles.xml\"/>"
+            + "</Relationships>";
+
+    private static final String STYLES = "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n"
+            + "<styleSheet xmlns=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\">"
+            + "<numFmts count=\"1\"><numFmt numFmtId=\"164\" formatCode=\"dd.mm.yyyy\"/></numFmts>"
+            + "<fonts count=\"2\"><font><sz val=\"11\"/><name val=\"Calibri\"/></font><font><b/><sz val=\"11\"/><name val=\"Calibri\"/></font></fonts>"
+            + "<fills count=\"2\"><fill><patternFill patternType=\"none\"/></fill><fill><patternFill patternType=\"gray125\"/></fill></fills>"
+            + "<borders count=\"1\"><border><left/><right/><top/><bottom/><diagonal/></border></borders>"
+            + "<cellStyleXfs count=\"1\"><xf numFmtId=\"0\" fontId=\"0\" fillId=\"0\" borderId=\"0\"/></cellStyleXfs>"
+            + "<cellXfs count=\"4\">"
+            + "<xf numFmtId=\"0\" fontId=\"0\" fillId=\"0\" borderId=\"0\" xfId=\"0\"/>"
+            + "<xf numFmtId=\"0\" fontId=\"1\" fillId=\"0\" borderId=\"0\" xfId=\"0\" applyFont=\"1\"/>"
+            + "<xf numFmtId=\"164\" fontId=\"0\" fillId=\"0\" borderId=\"0\" xfId=\"0\" applyNumberFormat=\"1\" applyAlignment=\"1\"><alignment vertical=\"top\"/></xf>"
+            + "<xf numFmtId=\"0\" fontId=\"0\" fillId=\"0\" borderId=\"0\" xfId=\"0\" applyAlignment=\"1\"><alignment vertical=\"top\" wrapText=\"1\"/></xf>"
+            + "</cellXfs>"
+            + "<cellStyles count=\"1\"><cellStyle name=\"Normal\" xfId=\"0\" builtinId=\"0\"/></cellStyles>"
+            + "</styleSheet>";
+}

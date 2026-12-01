@@ -39,6 +39,7 @@ public class MainLayout extends AppLayout implements RouterLayout, AfterNavigati
             new NavEntry("Änderungsanträge", ChangeRequestsView.class),
             new NavEntry("App-Konten", AccountsView.class),
             new NavEntry("Rollen", RolesView.class),
+            new NavEntry("Aktivitäten", ActivityView.class),
             new NavEntry("Vereinsbudget", BudgetView.class),
             new NavEntry("Sportarten und Veranstaltungsarten", CatalogView.class),
             new NavEntry("Willkommensbildschirm", WelcomeView.class),

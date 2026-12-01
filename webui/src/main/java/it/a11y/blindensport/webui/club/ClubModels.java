@@ -116,6 +116,10 @@ public final class ClubModels {
     public record Attendance(String id, String eventId, String membershipId, boolean attended, BigDecimal praeAmount) {
     }
 
+    /** A person picked directly for a plain event (event_memberships); exactly one of memberId / userId is set. */
+    public record EventMember(String id, String eventId, String memberId, String userId) {
+    }
+
     public record TrainingFavorite(String id, String title, String sport, int weekday, int startHour, int startMinute,
                                    int endHour, int endMinute, String location, String street, String zip,
                                    String city, String country, List<String> teamIds) {
