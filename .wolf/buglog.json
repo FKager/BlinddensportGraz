@@ -11217,6 +11217,23 @@
       "related_bugs": [],
       "occurrences": 1,
       "last_seen": "2026-11-30T21:11:43.322Z"
+    },
+    {
+      "id": "bug-666",
+      "timestamp": "2026-12-01T22:10:00+01:00",
+      "error_message": "testBudget, Failed to get matching snapshots: Timed out while evaluating UI query (iOS Build and Deploy on main a9308b8, run 46705403617)",
+      "file": "BlindensportGrazUITests/SignedInAccessibilityAuditUITests.swift",
+      "root_cause": "app.descendants(matching: .any).containing(label predicate) evaluates every element's subtree; too slow on the CI runner",
+      "fix": "Query the combined PRAE row directly: descendants(.any).matching(label BEGINSWITH 'Torballtraining'); swipe fallback for the Vereinsbudget link",
+      "tags": [
+        "xcuitest",
+        "a11y-audit",
+        "ci",
+        "timeout"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-12-01T22:10:00+01:00"
     }
   ]
 }

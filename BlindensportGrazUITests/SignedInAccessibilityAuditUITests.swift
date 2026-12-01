@@ -42,10 +42,15 @@ final class SignedInAccessibilityAuditUITests: XCTestCase {
         app.tabBars.buttons["Mehr"].tap()
         app.cells.containing(.staticText, identifier: "Verein").firstMatch.tap()
         let link = app.buttons.containing(NSPredicate(format: "label CONTAINS 'Vereinsbudget'")).firstMatch
+        if !link.waitForExistence(timeout: 5) { app.swipeUp() }
         XCTAssertTrue(link.waitForExistence(timeout: 5))
         link.tap()
+        // The row is one combined element whose label starts with the title.
+        // `matching`, not `containing`: `.any` + `containing` searches every
+        // element's subtree and timed out on CI ("Failed to get matching
+        // snapshots: Timed out while evaluating UI query", run 46705403617).
         let row = app.descendants(matching: .any)
-            .containing(NSPredicate(format: "label CONTAINS 'Torballtraining'")).firstMatch
+            .matching(NSPredicate(format: "label BEGINSWITH 'Torballtraining'")).firstMatch
         if !row.waitForExistence(timeout: 3) { app.swipeUp() }
         XCTAssertTrue(row.waitForExistence(timeout: 5), "PRAE row listed")
         let shot = XCTAttachment(screenshot: app.screenshot())
