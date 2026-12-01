@@ -117,7 +117,7 @@ struct BudgetView: View {
 
     @ViewBuilder
     private func categorySection(_ category: BudgetCategory) -> some View {
-        Section(category.displayLabel) {
+        Section(heading: LocalizedStringKey(category.displayLabel)) {
             let rows = filteredEntries(category)
             if rows.isEmpty {
                 Text("Für \(String(year)) wurden noch keine Einträge dieser Art erfasst.")

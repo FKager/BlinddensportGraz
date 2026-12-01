@@ -21,6 +21,7 @@ import com.vaadin.flow.router.Route;
 import it.a11y.blindensport.webui.auth.AdminSession;
 import it.a11y.blindensport.webui.auth.AdminSessions;
 import it.a11y.blindensport.webui.auth.Permission;
+import it.a11y.blindensport.webui.club.BudgetTotals;
 import it.a11y.blindensport.webui.club.ClubModels;
 import it.a11y.blindensport.webui.club.ClubModels.BudgetEntry;
 import it.a11y.blindensport.webui.club.ClubModels.ClubEvent;
@@ -148,28 +149,20 @@ public class BudgetView extends AdminView {
         BigDecimal praeSum = PraeEventCosts.total(prae);
         praeTotal.setText("PRAE gesamt " + EURO.format(praeSum));
 
-        // Same figures as the app's BudgetSummary: PRAE counts as an event cost and as an expense.
-        BigDecimal income = sum(shown, BudgetEntry::isIncome);
-        BigDecimal expenses = sum(shown, b -> !b.isIncome()).add(praeSum);
-        totals.setText("Einnahmen " + EURO.format(income) + " · Ausgaben " + EURO.format(expenses)
-                + " · Saldo " + EURO.format(income.subtract(expenses)));
-
-        BigDecimal loggedEventCost = sum(shown, b -> "eventCost".equals(b.category()));
+        BudgetTotals t = BudgetTotals.of(shown, praeSum);
+        totals.setText("Einnahmen " + EURO.format(t.income()) + " · Ausgaben " + EURO.format(t.expenses())
+                + " · Saldo " + EURO.format(t.balance()));
         categoryTotals.removeAll();
         categoryTotals.add(
-                new ListItem(label("fixedSubsidy") + ": " + EURO.format(sum(shown, b -> "fixedSubsidy".equals(b.category())))),
-                new ListItem(label("donation") + ": " + EURO.format(sum(shown, b -> "donation".equals(b.category())))),
-                new ListItem("Kosten Veranstaltungen: " + EURO.format(loggedEventCost.add(praeSum))
-                        + " (Einträge " + EURO.format(loggedEventCost) + ", PRAE " + EURO.format(praeSum) + ")"),
-                new ListItem(label("otherExpense") + ": " + EURO.format(sum(shown, b -> "otherExpense".equals(b.category())))));
+                new ListItem(label("fixedSubsidy") + ": " + EURO.format(t.fixedSubsidy())),
+                new ListItem(label("donation") + ": " + EURO.format(t.donation())),
+                new ListItem("Kosten Veranstaltungen: " + EURO.format(t.eventCost())
+                        + " (Einträge " + EURO.format(t.loggedEventCost()) + ", PRAE " + EURO.format(t.prae()) + ")"),
+                new ListItem(label("otherExpense") + ": " + EURO.format(t.otherExpense())));
     }
 
     private static String label(String category) {
         return ClubModels.BUDGET_CATEGORIES.getOrDefault(category, category);
-    }
-
-    private static BigDecimal sum(List<BudgetEntry> rows, java.util.function.Predicate<BudgetEntry> which) {
-        return rows.stream().filter(which).map(BudgetEntry::amount).reduce(BigDecimal.ZERO, BigDecimal::add);
     }
 
     /** Events, trainings and tournaments of the year with PRAE, by date (app: BudgetView "PRAE nach Veranstaltung"). */
