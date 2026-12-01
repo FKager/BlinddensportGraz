@@ -15,7 +15,7 @@ final class EditScreensAccessibilityAuditUITests: XCTestCase {
     }
 
     private func tapRow(containing text: String) {
-        let row = app.buttons.containing(NSPredicate(format: "label CONTAINS %@", text)).firstMatch
+        let row = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", text)).firstMatch
         XCTAssertTrue(row.waitForExistence(timeout: 5), "row \(text)")
         row.tap()
     }

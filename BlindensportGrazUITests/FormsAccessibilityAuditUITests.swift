@@ -18,7 +18,7 @@ final class FormsAccessibilityAuditUITests: XCTestCase {
     private func openClubEntry(_ entry: String) {
         app.tabBars.buttons["Mehr"].tap()
         app.cells.containing(.staticText, identifier: "Verein").firstMatch.tap()
-        let link = app.buttons.containing(NSPredicate(format: "label CONTAINS %@", entry)).firstMatch
+        let link = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", entry)).firstMatch
         XCTAssertTrue(link.waitForExistence(timeout: 5))
         link.tap()
     }

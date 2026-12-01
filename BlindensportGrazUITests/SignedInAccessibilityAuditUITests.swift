@@ -41,7 +41,7 @@ final class SignedInAccessibilityAuditUITests: XCTestCase {
     func testBudget() throws {
         app.tabBars.buttons["Mehr"].tap()
         app.cells.containing(.staticText, identifier: "Verein").firstMatch.tap()
-        let link = app.buttons.containing(NSPredicate(format: "label CONTAINS 'Vereinsbudget'")).firstMatch
+        let link = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Vereinsbudget'")).firstMatch
         if !link.waitForExistence(timeout: 5) { app.swipeUp() }
         XCTAssertTrue(link.waitForExistence(timeout: 5))
         link.tap()
@@ -64,7 +64,7 @@ final class SignedInAccessibilityAuditUITests: XCTestCase {
     func testActivityOverview() throws {
         app.tabBars.buttons["Mehr"].tap()
         app.cells.containing(.staticText, identifier: "Verein").firstMatch.tap()
-        let link = app.buttons.containing(NSPredicate(format: "label CONTAINS 'Aktivitäten im Jahr'")).firstMatch
+        let link = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Aktivitäten im Jahr'")).firstMatch
         if !link.waitForExistence(timeout: 5) { app.swipeUp() }
         XCTAssertTrue(link.waitForExistence(timeout: 5))
         link.tap()
@@ -79,7 +79,7 @@ final class SignedInAccessibilityAuditUITests: XCTestCase {
 
     func testTrainingDetail() throws {
         app.tabBars.buttons["Trainings"].tap()
-        let row = app.buttons.containing(NSPredicate(format: "label CONTAINS 'Blindenfußballtraining'")).firstMatch
+        let row = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Blindenfußballtraining'")).firstMatch
         XCTAssertTrue(row.waitForExistence(timeout: 5))
         row.tap()
         sleep(1)
@@ -88,7 +88,7 @@ final class SignedInAccessibilityAuditUITests: XCTestCase {
 
     func testTournamentDetail() throws {
         app.tabBars.buttons["Turniere"].tap()
-        let row = app.buttons.containing(NSPredicate(format: "label CONTAINS 'Torballturnier'")).firstMatch
+        let row = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Torballturnier'")).firstMatch
         XCTAssertTrue(row.waitForExistence(timeout: 5))
         row.tap()
         sleep(1)
