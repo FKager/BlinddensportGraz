@@ -27,16 +27,32 @@ final class SupabaseSync {
     let logger = Logger(subsystem: "it.a11y.BlindensportGraz", category: "SupabaseSync")
     var client: SupabaseClient { SupabaseClientSingleton.shared.client }
 
-    /// Set once at launch (`BlindensportGrazApp.init`). Without it (unit
-    /// tests) the outbox is skipped and pushes are best-effort only.
+    /// The main store, set once at launch (`BlindensportGrazApp.init`).
+    /// Without it (unit tests) the outbox is skipped and pushes are
+    /// best-effort only.
     var modelContainer: ModelContainer?
+
+    /// The outbox's own store (`OutboxStore`), set at launch, so a reset of
+    /// the main store keeps unsent changes. Without it the outbox uses the
+    /// main store (unit tests that only set `modelContainer`).
+    var outboxContainer: ModelContainer?
 
     private var _outboxContext: ModelContext?
     private var outboxContext: ModelContext? {
         if let _outboxContext { return _outboxContext }
+        guard let container = outboxContainer ?? modelContainer else { return nil }
+        let context = ModelContext(container)
+        _outboxContext = context
+        return context
+    }
+
+    /// Reads club data (the files of queued uploads) from the main store.
+    private var _dataContext: ModelContext?
+    private var dataContext: ModelContext? {
+        if let _dataContext { return _dataContext }
         guard let modelContainer else { return nil }
         let context = ModelContext(modelContainer)
-        _outboxContext = context
+        _dataContext = context
         return context
     }
 
@@ -236,20 +252,20 @@ final class SupabaseSync {
     /// This device's copy of a queued upload's file; nil once the photo,
     /// receipt or document was deleted here (the upload is then dropped).
     func localFileData(table: String, id: UUID) -> Data? {
-        guard let outboxContext else { return nil }
+        guard let dataContext else { return nil }
         switch table {
         case "event_images":
             var descriptor = FetchDescriptor<EventImage>(predicate: #Predicate { $0.id == id })
             descriptor.fetchLimit = 1
-            return try? outboxContext.fetch(descriptor).first?.imageData
+            return try? dataContext.fetch(descriptor).first?.imageData
         case "expense_receipts":
             var descriptor = FetchDescriptor<ExpenseReceipt>(predicate: #Predicate { $0.id == id })
             descriptor.fetchLimit = 1
-            return try? outboxContext.fetch(descriptor).first?.imageData
+            return try? dataContext.fetch(descriptor).first?.imageData
         case "tournament_invitations":
             var descriptor = FetchDescriptor<TournamentInvitation>(predicate: #Predicate { $0.id == id })
             descriptor.fetchLimit = 1
-            return try? outboxContext.fetch(descriptor).first?.fileData
+            return try? dataContext.fetch(descriptor).first?.fileData
         default:
             return nil
         }

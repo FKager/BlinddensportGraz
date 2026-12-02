@@ -180,6 +180,7 @@
 		8527EF3FB8E15A3474DF86F8 /* TournamentService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 367DA106639883E3F748E3D6 /* TournamentService.swift */; };
 		85640CC8B2B6A9C5A871B58C /* SyncStateTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9C0E1E022BE99A8781F89965 /* SyncStateTests.swift */; };
 		86D59DC5AB18C55DB26EA5F6 /* TournamentsListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A71CBA5F9BE21580AD91587F /* TournamentsListView.swift */; };
+		871918339C280B58E2B3E039 /* OutboxStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8C91317FB32217CDECAB1FA6 /* OutboxStore.swift */; };
 		878AB6D535553CD35F4DB897 /* PRAE_Formular.xlsx in Resources */ = {isa = PBXBuildFile; fileRef = 129E446EA7EDEDC595D1B4B8 /* PRAE_Formular.xlsx */; };
 		8794BCEF889E318EEC3AD144 /* MembershipRole.swift in Sources */ = {isa = PBXBuildFile; fileRef = DF2BCAEB49953DD3C0AEC35E /* MembershipRole.swift */; };
 		87AA1F426546F5D62C19EA80 /* SammelabrechnungExportTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = DDE3F917A1C77D9369C95493 /* SammelabrechnungExportTests.swift */; };
@@ -259,6 +260,7 @@
 		BF2699E7A3DB4F648CDF5B28 /* CountBadge.swift in Sources */ = {isa = PBXBuildFile; fileRef = 59A877F7BF8CCC2EDB7C3F9E /* CountBadge.swift */; };
 		BF345AFDF7FA85D0B0C733C5 /* BlindensportGrazWidgets.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = AC0F05D1DE4165C10EEB3DBF /* BlindensportGrazWidgets.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		BF4898D2C12354648CCBE014 /* MemberDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F3038940BF292B84D777EB7F /* MemberDetailView.swift */; };
+		C0050417BF392CFFED890446 /* OutboxStoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F87577852D9CC3C55182A9A0 /* OutboxStoreTests.swift */; };
 		C014E8706A0ED6031A2BB385 /* NextUpCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 06D941E1D0E574BF3BC68C78 /* NextUpCard.swift */; };
 		C0C89FF72092B14BCB1E512C /* WordDocTextExtractorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 612DD174CFD1EF3663800765 /* WordDocTextExtractorTests.swift */; };
 		C1C42BF7E5CCD6FD93E5EC29 /* ShareExtensionBridgeTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2628B96DC1E9D759B0199ED9 /* ShareExtensionBridgeTests.swift */; };
@@ -580,6 +582,7 @@
 		8C6156FFEC4B50820A3E57B2 /* MemberChangeRequestDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MemberChangeRequestDetailView.swift; sourceTree = "<group>"; };
 		8C6343E0F235D625370CF41C /* EmptyStateView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EmptyStateView.swift; sourceTree = "<group>"; };
 		8C7A29E771F05ACE6E948AA9 /* ProfilePhotoImage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProfilePhotoImage.swift; sourceTree = "<group>"; };
+		8C91317FB32217CDECAB1FA6 /* OutboxStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OutboxStore.swift; sourceTree = "<group>"; };
 		8E451DBB244FCF38DC0F70D6 /* PraeAmountRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PraeAmountRow.swift; sourceTree = "<group>"; };
 		914EB96600E8C0BE23A1D171 /* PraeTotalRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PraeTotalRow.swift; sourceTree = "<group>"; };
 		91960F2CDFDA66DE78A2B9A2 /* TrainingFavoriteService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrainingFavoriteService.swift; sourceTree = "<group>"; };
@@ -713,6 +716,7 @@
 		F57B0C4E6AC400E947FFB240 /* ThumbnailTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ThumbnailTests.swift; sourceTree = "<group>"; };
 		F62FA2397F8879EFEB8BCA80 /* AccountProfileHeader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccountProfileHeader.swift; sourceTree = "<group>"; };
 		F79831D8849D6E6C4FA9DD50 /* SupabaseProfileService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SupabaseProfileService.swift; sourceTree = "<group>"; };
+		F87577852D9CC3C55182A9A0 /* OutboxStoreTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OutboxStoreTests.swift; sourceTree = "<group>"; };
 		F9D1F1FC27680CA38A83DB98 /* PushNotifications.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PushNotifications.swift; sourceTree = "<group>"; };
 		FA2D4C251E4C527F6F61763E /* SyncState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SyncState.swift; sourceTree = "<group>"; };
 		FB0B8440FA0F5BC7F490C3D7 /* KostZCalculationView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KostZCalculationView.swift; sourceTree = "<group>"; };
@@ -914,6 +918,7 @@
 				E311FD2552040187DB7B8D4D /* NetworkMonitorTests.swift */,
 				98DE70D29C7F7A50C4BA3B18 /* NextEventLookupTests.swift */,
 				777BBD4C8C0E13489C37A305 /* NoClientRoleGrantTests.swift */,
+				F87577852D9CC3C55182A9A0 /* OutboxStoreTests.swift */,
 				958CD5AA8FD0E2CF22CFD0F9 /* PasswordChangeStepTests.swift */,
 				DA56952FB80206E33D7960B8 /* PendingPushTests.swift */,
 				70D5136ACDC65BAB10C0F67F /* PersistenceServiceTests.swift */,
@@ -1099,6 +1104,7 @@
 			isa = PBXGroup;
 			children = (
 				336F6D138B4853E1ADAB229A /* NetworkMonitor.swift */,
+				8C91317FB32217CDECAB1FA6 /* OutboxStore.swift */,
 				45BAA8A422CADB1AA7BC86F3 /* PendingPush.swift */,
 				F9D1F1FC27680CA38A83DB98 /* PushNotifications.swift */,
 				C7FB5A52F2BDAD4F3A2BBFC8 /* PushRegistration.swift */,
@@ -1720,6 +1726,7 @@
 				C014E8706A0ED6031A2BB385 /* NextUpCard.swift in Sources */,
 				94D5F6E65FBF4ADC41BE2349 /* NumberPicker.swift in Sources */,
 				1E84AA90A9CB65467B2468AC /* OptionalDatePicker.swift in Sources */,
+				871918339C280B58E2B3E039 /* OutboxStore.swift in Sources */,
 				90E6311538A0A0C83A36DF05 /* PasswordChangeStep.swift in Sources */,
 				3AD318ADF6EC2DE64410E668 /* PendingPush.swift in Sources */,
 				F7418D68BAB0F19BE7AF349B /* PersistenceService.swift in Sources */,
@@ -1891,6 +1898,7 @@
 				2058FA09D772ADB9592164CC /* NetworkMonitorTests.swift in Sources */,
 				6EA5FC7F366EE513710423DC /* NextEventLookupTests.swift in Sources */,
 				AEE3791C1F23094AEFC7FC1E /* NoClientRoleGrantTests.swift in Sources */,
+				C0050417BF392CFFED890446 /* OutboxStoreTests.swift in Sources */,
 				8C9FBE0E6142F0C9A3793561 /* PasswordChangeStepTests.swift in Sources */,
 				470F65E5F545A6A11A5105E7 /* PendingPushTests.swift in Sources */,
 				9D599F0BC6F7C80D529CA53D /* PersistenceServiceTests.swift in Sources */,
