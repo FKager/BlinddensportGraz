@@ -62,6 +62,7 @@ jobs:
     outputs:
       app: ${{ steps.diff.outputs.app }}
       tested: ${{ steps.tested.outputs.tested }}
+      runner: ${{ steps.runner.outputs.runner }}
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -98,6 +99,33 @@ jobs:
             echo "app=false" >> "$GITHUB_OUTPUT"
             echo "No app files changed since $base; the iOS job is skipped."
           fi
+      # Where the iOS tests run. The club's Mac (self-hosted runner
+      # "iphone-mac": warm caches, ~2x faster) only for code from the owner:
+      # pushes to this repo (main, tags) and PRs from a branch of this repo
+      # that Dependabot didn't open. The repo is public, so PRs from forks
+      # and Dependabot updates (package build plugins run code) stay on
+      # GitHub's machines (see ios-device-deploy.yml's security note).
+      # Repository variable IOS_TESTS_ON_MAC=false sends everything to
+      # GitHub, e.g. while the Mac is off (a job for it would wait).
+      - name: Pick the test machine
+        id: runner
+        env:
+          EVENT: ${{ github.event_name }}
+          HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+          ACTOR: ${{ github.actor }}
+          ON_MAC: ${{ vars.IOS_TESTS_ON_MAC }}
+        run: |
+          set -euo pipefail
+          trusted=false
+          case "$EVENT" in
+            push|workflow_dispatch) trusted=true ;;
+            pull_request) [ "$HEAD_REPO" = "$GITHUB_REPOSITORY" ] && [ "$ACTOR" != "dependabot[bot]" ] && trusted=true ;;
+          esac
+          if [ "$trusted" = true ] && [ "$ON_MAC" != "false" ]; then
+            echo 'runner=["self-hosted","macOS","iphone-mac"]' >> "$GITHUB_OUTPUT"; echo "Tests run on the club's Mac."
+          else
+            echo 'runner="xcode-27"' >> "$GITHUB_OUTPUT"; echo "Tests run on GitHub's machine (trusted=$trusted, IOS_TESTS_ON_MAC=${ON_MAC:-unset})."
+          fi
       # A release tag on a commit whose tests already passed (the main push
       # or a manual run of this workflow) doesn't test it again: the release
       # goes straight to archive and upload (~15 min instead of ~60).
@@ -122,7 +150,7 @@ jobs:
     name: Build and test (unsigned, simulator)
     needs: changes
     if: needs.changes.outputs.app == 'true' && needs.changes.outputs.tested != 'true'
-    runs-on: xcode-27
+    runs-on: ${{ fromJSON(needs.changes.outputs.runner) }}
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -139,6 +167,17 @@ jobs:
         run: |
           set -euo pipefail
           XCODE_PATH="/Applications/Xcode_${XCODE_VERSION}.app"
+          # The club's Mac: its own Xcode, no sudo; it must be the same version.
+          if [ "$RUNNER_ENVIRONMENT" = "self-hosted" ]; then
+            echo "DEVELOPER_DIR=$(xcode-select -p)" >> "$GITHUB_ENV"
+            have=$(xcodebuild -version | awk 'NR==1{print $2}')
+            if [ "$have" != "$XCODE_VERSION" ]; then
+              echo "::error::The Mac runner has Xcode $have, CI expects $XCODE_VERSION. Update Xcode there or XCODE_VERSION here."
+              exit 1
+            fi
+            xcodebuild -version
+            exit 0
+          fi
           if [ ! -d "$XCODE_PATH" ]; then
             echo "::error::Xcode $XCODE_VERSION not found on this runner (only found: $(ls -d /Applications/Xcode*.app 2>/dev/null | tr '\n' ' ')). Update XCODE_VERSION in this workflow to an installed release (not beta) Xcode."
             exit 1
@@ -147,8 +186,10 @@ jobs:
           sudo xcode-select -s "$XCODE_PATH"
           xcodebuild -version
 
-      - name: Install XcodeGen
-        run: brew install xcodegen
+      - name: Install XcodeGen and xcbeautify
+        run: |
+          brew list xcodegen &>/dev/null || brew install xcodegen
+          brew list xcbeautify &>/dev/null || brew install xcbeautify
 
       - name: Generate Xcode project
         run: xcodegen generate
@@ -160,7 +201,27 @@ jobs:
       - name: Build and test in the Simulator
         run: |
           set -euo pipefail
-          DEVICE_ID=$(xcrun simctl list devices available -j \
+          EXTRA=()
+          if [ "$RUNNER_ENVIRONMENT" = "self-hosted" ]; then
+            # The club's Mac: its own Simulator "CI iPhone", reset each run,
+            # so CI never touches the Simulators used by hand; build caches
+            # in ~/Library/Caches/bsg-ci stay warm between runs.
+            DEVICE_ID=$(xcrun simctl list devices available -j \
+              | jq -r '[.devices | to_entries[] | select(.key | test("iOS")) | .value[] | select(.name == "CI iPhone")][0].udid // empty')
+            if [ -z "$DEVICE_ID" ]; then
+              # Newest iOS runtime, and the newest "iPhone NN Pro" it supports.
+              rt=$(xcrun simctl list runtimes -j | jq -c '[.runtimes[] | select(.isAvailable and .platform == "iOS")] | last')
+              runtime=$(jq -r '.identifier' <<< "$rt")
+              type=$(jq -r '[.supportedDeviceTypes[] | select(.name | test("^iPhone [0-9]+ Pro$"))]
+                            | sort_by(.name | capture("(?<n>[0-9]+)").n | tonumber) | last | .identifier' <<< "$rt")
+              DEVICE_ID=$(xcrun simctl create "CI iPhone" "$type" "$runtime")
+            fi
+            xcrun simctl shutdown "$DEVICE_ID" 2>/dev/null || true
+            xcrun simctl erase "$DEVICE_ID"
+            EXTRA=(-derivedDataPath "$HOME/Library/Caches/bsg-ci/DerivedData"
+                   -clonedSourcePackagesDirPath "$HOME/Library/Caches/bsg-ci/SourcePackages")
+          fi
+          [ -n "${DEVICE_ID:-}" ] || DEVICE_ID=$(xcrun simctl list devices available -j \
             | jq -r '[.devices | to_entries[] | select(.key | test("iOS")) | .value[] | select(.name | startswith("iPhone"))][0].udid // empty')
           if [ -z "$DEVICE_ID" ]; then
             echo "::error::No iPhone simulator available on this runner."
@@ -184,6 +245,7 @@ jobs:
             -testRegion AT \
             -retry-tests-on-failure \
             -test-iterations 2 \
+            ${EXTRA[@]+"${EXTRA[@]}"} \
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
             | xcbeautify --renderer github-actions
