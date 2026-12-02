@@ -50,8 +50,55 @@ env:
   XCODE_VERSION: "27.2"
 
 jobs:
+  # The iOS job takes ~45 min; a pull request or main push that doesn't touch
+  # the app (web UI, database, notes) skips it. The skipped job still counts
+  # as passed on the PR. Release tags and manual runs always build.
+  changes:
+    name: App files changed?
+    runs-on: ubuntu-latest
+    outputs:
+      app: ${{ steps.diff.outputs.app }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - name: Compare with the base
+        id: diff
+        env:
+          EVENT: ${{ github.event_name }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          PUSH_BEFORE: ${{ github.event.before }}
+        run: |
+          set -euo pipefail
+          case "$EVENT" in
+            pull_request) base="$PR_BASE" ;;
+            push) base="$PUSH_BEFORE" ;;
+            *) base="" ;;
+          esac
+          # Tags, manual runs, a new branch (before = 000…) or a base that
+          # isn't in the history: build.
+          if [[ "$GITHUB_REF" == refs/tags/* ]] || [ -z "$base" ] \
+             || [ "$base" = "0000000000000000000000000000000000000000" ] \
+             || ! git cat-file -e "$base^{commit}" 2>/dev/null; then
+            echo "app=true" >> "$GITHUB_OUTPUT"; echo "Building: no usable base ($EVENT, $GITHUB_REF)."; exit 0
+          fi
+          changed=$(git diff --name-only "$base" HEAD -- \
+            BlindensportGraz/ BlindensportGrazTests/ BlindensportGrazUITests/ \
+            BlindensportGrazWidgets/ BlindensportGrazShareExtension/ Shared/ \
+            BlindensportGraz.xcodeproj/ project.yml .github/workflows/ios-build-deploy.yml)
+          if [ -n "$changed" ]; then
+            echo "app=true" >> "$GITHUB_OUTPUT"
+            echo "App files changed:"; echo "$changed" | head -20
+          else
+            echo "app=false" >> "$GITHUB_OUTPUT"
+            echo "No app files changed since $base; the iOS job is skipped."
+          fi
+
   build:
     name: Build and test (unsigned, simulator)
+    needs: changes
+    if: needs.changes.outputs.app == 'true'
     runs-on: xcode-27
     steps:
       - name: Checkout
@@ -103,12 +150,17 @@ jobs:
           # tests assume German / Austria / Vienna time, as on the club's
           # iPhones. TEST_RUNNER_* variables reach the test process without
           # the prefix.
+          # A failed test is run once more: the runner's Simulator now and then
+          # times out on a UI query, launch or terminate (2026-12-01/02,
+          # cerebrum). A test that fails twice still fails the run.
           TEST_RUNNER_TZ=Europe/Vienna xcodebuild test \
             -project "$PROJECT" \
             -scheme "$SCHEME" \
             -destination "id=$DEVICE_ID" \
             -testLanguage de \
             -testRegion AT \
+            -retry-tests-on-failure \
+            -test-iterations 2 \
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
             | xcbeautify --renderer github-actions
