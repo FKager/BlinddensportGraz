@@ -70,6 +70,11 @@ jobs:
             echo "run=true" >> "$GITHUB_OUTPUT"
           fi
 
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: steps.day.outputs.run == 'true'
+        with:
+          sparse-checkout: supabase/scripts
+
       - uses: supabase/setup-cli@689adcfb80d947100a1eab127289b97d1fb07b13 # v3.2.0
         if: steps.day.outputs.run == 'true'
         with:
@@ -85,15 +90,23 @@ jobs:
           supabase db dump --db-url "$DB_URL" -f backup/schema.sql
           supabase db dump --db-url "$DB_URL" --role-only -f backup/roles.sql
           supabase db dump --db-url "$DB_URL" --data-only --schema auth,public -f backup/data.sql
+          # Buckets and storage.objects policies: not in the dumps above.
+          psql "$DB_URL" -v ON_ERROR_STOP=1 -q -f supabase/scripts/storage-setup-dump.sql > backup/storage-setup.sql
+          echo "storage-setup.sql: $(grep -c '^insert into storage.buckets' backup/storage-setup.sql) buckets, $(grep -c 'create policy' backup/storage-setup.sql) policies"
 
       # The files (tournament documents, event photos, receipts, profile
-      # photos) live in Supabase Storage, not in the database. Read with a
+      # photos) live in Supabase Storage, not in the database. A failure here
+      # doesn't cost the database backup: the step may fail (continue-on-
+      # error), Encrypt and the upload still run, and the last step then
+      # marks the job red. Read with a
       # Storage S3 access key (dashboard: Project Settings → Storage → S3
       # Access Keys), which can only reach files. Every bucket is copied, so
       # a new bucket needs no edit here. Without the key the backup still
       # runs, with a warning.
       - name: Copy the storage files
+        id: storage
         if: steps.day.outputs.run == 'true'
+        continue-on-error: true
         env:
           AWS_ACCESS_KEY_ID: ${{ secrets.SUPABASE_PROD_S3_ACCESS_KEY_ID }}
           AWS_SECRET_ACCESS_KEY: ${{ secrets.SUPABASE_PROD_S3_SECRET_ACCESS_KEY }}
@@ -108,10 +121,21 @@ jobs:
           ref=$(echo "$PROD_URL" | sed -E 's#https://([^.]+)\..*#\1#')
           endpoint="https://$ref.storage.supabase.co/storage/v1/s3"
           mkdir -p backup/storage
-          for bucket in $(aws s3api list-buckets --endpoint-url "$endpoint" --query 'Buckets[].Name' --output text); do
-            aws s3 sync "s3://$bucket" "backup/storage/$bucket" --endpoint-url "$endpoint" --only-show-errors
-            echo "$bucket: $(find "backup/storage/$bucket" -type f | wc -l) files"
+          # Its own assignment, so a failed listing (key, region, endpoint)
+          # stops the step instead of giving an empty loop.
+          buckets=$(aws s3api list-buckets --endpoint-url "$endpoint" --query 'Buckets[].Name' --output text)
+          if [ -z "$buckets" ]; then
+            echo "::error::Storage: no buckets listed; files NOT backed up."; exit 1
+          fi
+          failed=""
+          for bucket in $buckets; do
+            if aws s3 sync "s3://$bucket" "backup/storage/$bucket" --endpoint-url "$endpoint" --only-show-errors; then
+              echo "$bucket: $(find "backup/storage/$bucket" -type f | wc -l) files"
+            else
+              echo "::error::Storage: copying bucket $bucket failed (partial copy kept)."; failed="$failed $bucket"
+            fi
           done
+          [ -z "$failed" ] || exit 1
 
       - name: Encrypt
         if: steps.day.outputs.run == 'true'
@@ -132,3 +156,9 @@ jobs:
           name: supabase-prod-${{ env.STAMP }}
           path: supabase-prod-*.tar.gz.age
           retention-days: 30
+
+      - name: Storage files incomplete
+        if: steps.storage.outcome == 'failure'
+        run: |
+          echo "::error::The backup was saved, but without all Storage files (see 'Copy the storage files')."
+          exit 1
