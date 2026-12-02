@@ -21,10 +21,6 @@ struct BlindensportGrazApp: App {
 
         do {
             modelContainer = try ModelContainer(for: schema, configurations: [config])
-            // Give the sync layer a container handle for its PendingPush
-            // outbox (architecture-review.md 2.2). Done here, before any view
-            // exists, so the very first push of the session is already durable.
-            SupabaseSync.shared.modelContainer = modelContainer
             UITestMode.insertSampleData(into: modelContainer.mainContext)
         } catch {
             // The SportEvent/Training/Tournament inheritance refactor is a
@@ -71,6 +67,17 @@ struct BlindensportGrazApp: App {
             } catch {
                 fatalError("Could not create ModelContainer even after resetting the local store: \(error)")
             }
+        }
+
+        // Give the sync layer its stores before any view exists, so the very
+        // first push of the session is durable — after a reset too. The
+        // outbox has its own store (OutboxStore), which a reset of the main
+        // store above leaves alone; rows earlier versions queued in the main
+        // store move over once.
+        SupabaseSync.shared.modelContainer = modelContainer
+        if let outbox = OutboxStore.makeContainer() {
+            OutboxStore.moveLegacyRows(from: ModelContext(modelContainer), to: ModelContext(outbox))
+            SupabaseSync.shared.outboxContainer = outbox
         }
     }
 
