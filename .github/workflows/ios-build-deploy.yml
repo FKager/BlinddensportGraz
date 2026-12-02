@@ -56,8 +56,12 @@ jobs:
   changes:
     name: App files changed?
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
     outputs:
       app: ${{ steps.diff.outputs.app }}
+      tested: ${{ steps.tested.outputs.tested }}
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -94,11 +98,30 @@ jobs:
             echo "app=false" >> "$GITHUB_OUTPUT"
             echo "No app files changed since $base; the iOS job is skipped."
           fi
+      # A release tag on a commit whose tests already passed (the main push
+      # or a manual run of this workflow) doesn't test it again: the release
+      # goes straight to archive and upload (~15 min instead of ~60).
+      - name: Already tested? (release tags)
+        id: tested
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tested=false
+          for run in $(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ios-build-deploy.yml/runs?head_sha=$GITHUB_SHA&per_page=50" \
+                         --jq ".workflow_runs[] | select(.id != $GITHUB_RUN_ID) | .id"); do
+            ok=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run/jobs" \
+                   --jq '[.jobs[] | select(.name == "Build and test (unsigned, simulator)" and .conclusion == "success")] | length')
+            if [ "$ok" -gt 0 ]; then tested=true; echo "Tests passed for $GITHUB_SHA in run $run; not testing again."; break; fi
+          done
+          [ "$tested" = true ] || echo "No passed test run for $GITHUB_SHA; the tests run alongside the archive."
+          echo "tested=$tested" >> "$GITHUB_OUTPUT"
 
   build:
     name: Build and test (unsigned, simulator)
     needs: changes
-    if: needs.changes.outputs.app == 'true'
+    if: needs.changes.outputs.app == 'true' && needs.changes.outputs.tested != 'true'
     runs-on: xcode-27
     steps:
       - name: Checkout
@@ -167,9 +190,15 @@ jobs:
 
   deploy:
     name: Archive, sign and upload to TestFlight
-    needs: build
+    # Not `needs: build`: the archive is built while the tests run; the
+    # "Wait for the tests" step holds the upload until they passed (or
+    # skips the wait when this commit was already tested).
+    needs: changes
     if: startsWith(github.ref, 'refs/tags/v')
     runs-on: xcode-27
+    permissions:
+      contents: read
+      actions: read
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -390,6 +419,24 @@ jobs:
             -exportOptionsPlist "$RUNNER_TEMP/ExportOptions.plist" \
             -exportPath "$RUNNER_TEMP/export" \
             | xcbeautify --renderer github-actions
+
+      - name: Wait for the tests
+        if: needs.changes.outputs.tested != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          job='Build and test (unsigned, simulator)'
+          for _ in $(seq 120); do
+            state=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/attempts/$GITHUB_RUN_ATTEMPT/jobs" \
+                      --jq ".jobs[] | select(.name == \"$job\") | \"\(.status) \(.conclusion)\"")
+            case "$state" in
+              "completed success") echo "Tests passed."; exit 0 ;;
+              completed*) echo "::error::Tests did not pass ($state); not uploading."; exit 1 ;;
+            esac
+            sleep 30
+          done
+          echo "::error::Tests still running after 60 min; not uploading."; exit 1
 
       - name: Upload to TestFlight
         env:
