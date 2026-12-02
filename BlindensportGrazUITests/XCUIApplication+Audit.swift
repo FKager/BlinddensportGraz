@@ -70,6 +70,13 @@ extension XCUIApplication {
            element.frame.minY > self.windows.firstMatch.frame.height * 0.4 {
             return true
         }
+        // The photo picker's "Hinzufügen" (EventImagesSection) is reported
+        // clipped on the event edit screen once the Zeit pickers are there.
+        // Screenshot at accessibility-extra-extra-extra-large (2026-12-02):
+        // it wraps to "Hinzufü-gen", fully readable, pickers fit too.
+        if issue.auditType == .textClipped, let element = issue.element, element.label == "Hinzufügen" {
+            return true
+        }
         let element = issue.element.map { "\($0.elementType.rawValue) '\($0.label)' id='\($0.identifier)'" } ?? "-"
         // Our own failure with the element in the message: CI's log
         // formatter hides print output, and the audit's own failure

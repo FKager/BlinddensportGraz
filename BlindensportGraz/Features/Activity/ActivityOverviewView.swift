@@ -2,16 +2,18 @@ import SwiftUI
 import SwiftData
 
 /// Verein › "Aktivitäten" (admin hub): the club's events and tournaments of
-/// the selected year with date, name, type, attendees and note, exportable
+/// the selected year with date, name, type, attendees, note and cost, exportable
 /// as an Excel file (`ActivityOverviewExporter`).
 struct ActivityOverviewView: View {
     @Environment(\.modelContext) private var modelContext
     @Query(sort: \SportEvent.startDate) private var events: [SportEvent]
+    /// Only synced with budget.manage (RLS); without it the cost is PRAE only.
+    @Query private var budgetEntries: [BudgetEntry]
     @State private var year = ActivityOverview.clubCalendar.component(.year, from: .now)
     @State private var exportFile: Result<URL, any Error>?
 
     private var rows: [ActivityOverview.Row] {
-        ActivityOverview.rows(year: year, events: events)
+        ActivityOverview.rows(year: year, events: events, budgetEntries: budgetEntries)
     }
 
     var body: some View {

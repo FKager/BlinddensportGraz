@@ -13,10 +13,10 @@ import static it.a11y.blindensport.webui.members.Dates.CLUB_ZONE;
  * Verein › "Aktivitäten" as an Excel file, the same as the app's
  * ActivityOverviewExporter: one sheet, a bold frozen header row with filter
  * and one row per event or tournament — Datum, Bis (multi-day only), Name,
- * Art, Teilnehmer, Notiz. Written from scratch (no template).
+ * Art, Teilnehmer, Kosten, Notiz. Written from scratch (no template).
  */
 public final class ActivityOverviewXlsx {
-    public static final List<String> HEADERS = List.of("Datum", "Bis", "Name", "Art", "Teilnehmer", "Notiz");
+    public static final List<String> HEADERS = List.of("Datum", "Bis", "Name", "Art", "Teilnehmer", "Kosten", "Notiz");
 
     private ActivityOverviewXlsx() {
     }
@@ -37,14 +37,14 @@ public final class ActivityOverviewXlsx {
         return XlsxPatch.zip(parts);
     }
 
-    /** Style ids from STYLES: 1 header, 2 date, 3 wrapped text. */
+    /** Style ids from STYLES: 1 header, 2 date, 3 wrapped text, 4 euro. */
     static String sheet(List<ActivityOverview.Row> rows) {
         StringBuilder xml = new StringBuilder("<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n"
                 + "<worksheet xmlns=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\">"
                 + "<sheetViews><sheetView workbookViewId=\"0\"><pane ySplit=\"1\" topLeftCell=\"A2\" activePane=\"bottomLeft\" state=\"frozen\"/></sheetView></sheetViews>"
                 + "<cols><col min=\"1\" max=\"2\" width=\"12\" customWidth=\"1\"/><col min=\"3\" max=\"3\" width=\"32\" customWidth=\"1\"/>"
                 + "<col min=\"4\" max=\"4\" width=\"20\" customWidth=\"1\"/><col min=\"5\" max=\"5\" width=\"50\" customWidth=\"1\"/>"
-                + "<col min=\"6\" max=\"6\" width=\"50\" customWidth=\"1\"/></cols><sheetData>");
+                + "<col min=\"6\" max=\"6\" width=\"14\" customWidth=\"1\"/><col min=\"7\" max=\"7\" width=\"50\" customWidth=\"1\"/></cols><sheetData>");
         xml.append("<row r=\"1\">");
         for (int c = 0; c < HEADERS.size(); c++) {
             xml.append(text(c, 1, HEADERS.get(c), 1));
@@ -61,11 +61,12 @@ public final class ActivityOverviewXlsx {
             }
             xml.append(text(2, r, row.event().title(), 3))
                     .append(text(3, r, row.typeName(), 3))
-                    .append(text(4, r, String.join(", ", row.attendees()), 3))
-                    .append(text(5, r, row.notes(), 3))
+                    .append(text(4, r, row.attendeesText(), 3))
+                    .append(euro(5, r, row.cost()))
+                    .append(text(6, r, row.notes(), 3))
                     .append("</row>");
         }
-        xml.append("</sheetData><autoFilter ref=\"A1:F").append(rows.size() + 1).append("\"/></worksheet>");
+        xml.append("</sheetData><autoFilter ref=\"A1:G").append(rows.size() + 1).append("\"/></worksheet>");
         return xml.toString();
     }
 
@@ -86,6 +87,14 @@ public final class ActivityOverviewXlsx {
                 + XlsxPatch.escape(value) + "</t></is></c>";
     }
 
+    private static String euro(int column, int row, java.math.BigDecimal value) {
+        if (value == null) {
+            return "";
+        }
+        return "<c r=\"" + ref(column, row) + "\" s=\"4\"><v>"
+                + value.setScale(2, java.math.RoundingMode.HALF_UP).stripTrailingZeros().toPlainString() + "</v></c>";
+    }
+
     private static String date(int column, int row, LocalDate day) {
         return "<c r=\"" + ref(column, row) + "\" s=\"2\"><v>" + excelSerial(day) + "</v></c>";
     }
@@ -102,7 +111,7 @@ public final class ActivityOverviewXlsx {
                 + "xmlns:r=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships\">"
                 + "<sheets><sheet name=\"" + name + "\" sheetId=\"1\" r:id=\"rId1\"/></sheets>"
                 + "<definedNames><definedName name=\"_xlnm._FilterDatabase\" localSheetId=\"0\" hidden=\"1\">'"
-                + name + "'!$A$1:$F$" + lastRow + "</definedName></definedNames></workbook>";
+                + name + "'!$A$1:$G$" + lastRow + "</definedName></definedNames></workbook>";
     }
 
     private static final String CONTENT_TYPES = "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n"
@@ -127,16 +136,17 @@ public final class ActivityOverviewXlsx {
 
     private static final String STYLES = "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n"
             + "<styleSheet xmlns=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\">"
-            + "<numFmts count=\"1\"><numFmt numFmtId=\"164\" formatCode=\"dd.mm.yyyy\"/></numFmts>"
+            + "<numFmts count=\"2\"><numFmt numFmtId=\"164\" formatCode=\"dd.mm.yyyy\"/><numFmt numFmtId=\"165\" formatCode=\"#,##0.00 &quot;€&quot;\"/></numFmts>"
             + "<fonts count=\"2\"><font><sz val=\"11\"/><name val=\"Calibri\"/></font><font><b/><sz val=\"11\"/><name val=\"Calibri\"/></font></fonts>"
             + "<fills count=\"2\"><fill><patternFill patternType=\"none\"/></fill><fill><patternFill patternType=\"gray125\"/></fill></fills>"
             + "<borders count=\"1\"><border><left/><right/><top/><bottom/><diagonal/></border></borders>"
             + "<cellStyleXfs count=\"1\"><xf numFmtId=\"0\" fontId=\"0\" fillId=\"0\" borderId=\"0\"/></cellStyleXfs>"
-            + "<cellXfs count=\"4\">"
+            + "<cellXfs count=\"5\">"
             + "<xf numFmtId=\"0\" fontId=\"0\" fillId=\"0\" borderId=\"0\" xfId=\"0\"/>"
             + "<xf numFmtId=\"0\" fontId=\"1\" fillId=\"0\" borderId=\"0\" xfId=\"0\" applyFont=\"1\"/>"
             + "<xf numFmtId=\"164\" fontId=\"0\" fillId=\"0\" borderId=\"0\" xfId=\"0\" applyNumberFormat=\"1\" applyAlignment=\"1\"><alignment vertical=\"top\"/></xf>"
             + "<xf numFmtId=\"0\" fontId=\"0\" fillId=\"0\" borderId=\"0\" xfId=\"0\" applyAlignment=\"1\"><alignment vertical=\"top\" wrapText=\"1\"/></xf>"
+            + "<xf numFmtId=\"165\" fontId=\"0\" fillId=\"0\" borderId=\"0\" xfId=\"0\" applyNumberFormat=\"1\" applyAlignment=\"1\"><alignment vertical=\"top\"/></xf>"
             + "</cellXfs>"
             + "<cellStyles count=\"1\"><cellStyle name=\"Normal\" xfId=\"0\" builtinId=\"0\"/></cellStyles>"
             + "</styleSheet>";

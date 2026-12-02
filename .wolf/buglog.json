@@ -11251,6 +11251,23 @@
       "related_bugs": [],
       "occurrences": 1,
       "last_seen": "2026-11-22T11:00:00.000Z"
+    },
+    {
+      "id": "bug-668",
+      "timestamp": "2026-12-02T13:40:00+01:00",
+      "error_message": "User: change of start date and end date of an event is not possible (iOS)",
+      "file": "BlindensportGraz/Features/Events/EventDetailView.swift",
+      "root_cause": "EventDetailView showed Start/Ende as LabeledContent even in edit mode; no DatePicker, so a saved plain event could never be moved (tournaments/trainings have their own field sections).",
+      "fix": "In edit mode show DatePickers (date + time) bound to event.startDate/endDate, end limited to >= start, onChange moves end along when start passes it.",
+      "tags": [
+        "ios",
+        "events",
+        "datepicker",
+        "edit-mode"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-12-02T13:40:00+01:00"
     }
   ]
 }

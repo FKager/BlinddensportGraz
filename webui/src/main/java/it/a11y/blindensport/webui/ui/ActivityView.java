@@ -1,5 +1,6 @@
 package it.a11y.blindensport.webui.ui;
 
+import com.vaadin.flow.component.grid.ColumnTextAlign;
 import com.vaadin.flow.component.grid.Grid;
 import com.vaadin.flow.component.grid.GridVariant;
 import com.vaadin.flow.component.html.Anchor;
@@ -22,6 +23,8 @@ import it.a11y.blindensport.webui.members.MemberStore;
 import jakarta.inject.Inject;
 
 import java.io.ByteArrayInputStream;
+import java.math.BigDecimal;
+import java.text.NumberFormat;
 import java.time.LocalDate;
 import java.util.Comparator;
 import java.util.List;
@@ -31,13 +34,14 @@ import static it.a11y.blindensport.webui.members.Dates.CLUB_ZONE;
 
 /**
  * Verein › "Aktivitäten" (app: ActivityOverviewView): the club's events and
- * tournaments of the selected year with date, name, type, attendees and
- * note, and the same list as an Excel file.
+ * tournaments of the selected year with date, name, type, attendees, cost
+ * and note, and the same list as an Excel file.
  */
 @Route(value = "aktivitaeten", layout = MainLayout.class)
 @PageTitle("Aktivitäten – Blindensport Graz")
 @RequiresPermission(Permission.CLUB_MANAGE)
 public class ActivityView extends AdminView {
+    private static final NumberFormat EURO = NumberFormat.getCurrencyInstance(GermanUi.LOCALE);
     private final Select<Integer> year = new Select<>();
     private final Grid<ActivityOverview.Row> grid = GermanUi.grid();
     private final Paragraph count = new Paragraph();
@@ -72,8 +76,11 @@ public class ActivityView extends AdminView {
         grid.addColumn(r -> r.event().title()).setHeader("Name").setFlexGrow(1).setRowHeader(true);
         grid.addColumn(ActivityOverview.Row::typeName).setHeader("Art").setAutoWidth(true);
         grid.addColumn(r -> r.attendees().isEmpty() ? "–"
-                : r.attendees().size() + ": " + String.join(", ", r.attendees())).setHeader("Teilnehmer").setFlexGrow(2);
-        grid.addColumn(ActivityOverview.Row::notes).setHeader("Notiz").setFlexGrow(2);
+                : r.attendees().size() + ": " + r.attendeesText()).setHeader("Teilnehmer").setFlexGrow(2);
+        grid.addColumn(r -> r.cost() == null ? "–" : EURO.format(r.cost())).setHeader("Kosten")
+                .setAutoWidth(true).setFlexGrow(0).setTextAlign(ColumnTextAlign.END)
+                .setSortable(true).setComparator(r -> r.cost() == null ? BigDecimal.ZERO : r.cost());
+        grid.addColumn(r -> r.notes().isEmpty() ? "–" : r.notes()).setHeader("Notiz").setFlexGrow(2);
         grid.addThemeVariants(GridVariant.LUMO_WRAP_CELL_CONTENT);
         grid.setEmptyStateText("In diesem Jahr sind keine Veranstaltungen oder Turniere eingetragen.");
         grid.getElement().setAttribute("aria-label", "Veranstaltungen und Turniere");

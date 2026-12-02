@@ -1,6 +1,7 @@
 package it.a11y.blindensport.webui.club;
 
 import it.a11y.blindensport.webui.club.ClubModels.Attendance;
+import it.a11y.blindensport.webui.club.ClubModels.BudgetEntry;
 import it.a11y.blindensport.webui.club.ClubModels.ClubEvent;
 import it.a11y.blindensport.webui.club.ClubModels.EventMember;
 import it.a11y.blindensport.webui.club.ClubModels.Membership;
@@ -10,6 +11,7 @@ import org.junit.jupiter.api.Test;
 
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
+import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -45,7 +47,7 @@ class ActivityOverviewTest {
                 event("old", "tournament", "Alt", "2025-12-31T08:00:00Z", "2025-12-31T16:00:00Z", "", ""));
 
         List<ActivityOverview.Row> rows = ActivityOverview.rows(2026, events, List.of(), List.of(), List.of(),
-                Map.of(), Map.of());
+                Map.of(), Map.of(), List.of());
 
         assertEquals(List.of("Torball-Cup", "Weihnachtsfeier"), rows.stream().map(r -> r.event().title()).toList());
         assertEquals("Turnier", rows.get(0).typeName());
@@ -59,7 +61,7 @@ class ActivityOverviewTest {
                 Instant.parse("2026-06-01T10:00:00Z"), Instant.parse("2026-06-01T12:00:00Z"), "", "", null, null, null,
                 List.of(), "", "");
         assertEquals("Veranstaltung", ActivityOverview.rows(2026, List.of(party), List.of(), List.of(), List.of(),
-                Map.of(), Map.of()).get(0).typeName());
+                Map.of(), Map.of(), List.of()).get(0).typeName());
     }
 
     @Test
@@ -88,10 +90,41 @@ class ActivityOverviewTest {
                 new EventMember("e3", "cup", "zoe", null)); // only plain events use picks
 
         List<ActivityOverview.Row> rows = ActivityOverview.rows(2026, List.of(cup, party), attendances, memberships,
-                picked, members, accounts);
+                picked, members, accounts, List.of());
 
-        assertEquals(List.of("Zoe Auer", "Max Berger", "Uli Dorn"), rows.get(0).attendees());
-        assertEquals(List.of("Max Berger", "Ida Cerny"), rows.get(1).attendees());
+        assertEquals(List.of("Zoe Auer", "Uli Dorn"), rows.get(0).athletes(), "Sportler:innen by last name");
+        assertEquals(List.of("Max Berger"), rows.get(0).staff(), "the coach after them");
+        assertEquals(List.of("Zoe Auer", "Uli Dorn", "Max Berger"), rows.get(0).attendees());
+        assertEquals(List.of("Ida Cerny"), rows.get(1).athletes(), "picked directly, no team role: Sportler:in");
+        assertEquals(List.of("Max Berger"), rows.get(1).staff(), "present as coach: the role decides");
+    }
+
+    @Test
+    void attendeesTextPutsTheRestAfterASeparator() {
+        assertEquals("Zoe Zach, Ida Cerny – Betreuer:innen: Max Berger",
+                ActivityOverview.attendeesText(List.of("Zoe Zach", "Ida Cerny"), List.of("Max Berger")));
+        assertEquals("Zoe Zach", ActivityOverview.attendeesText(List.of("Zoe Zach"), List.of()));
+        assertEquals("Betreuer:innen: Max Berger", ActivityOverview.attendeesText(List.of(), List.of("Max Berger")));
+    }
+
+    @Test
+    void costIsPraePlusLoggedEventCostsOfTheEvent() {
+        ClubEvent cup = event("cup", "tournament", "Cup", "2026-03-07T08:00:00Z", "2026-03-07T16:00:00Z", "", "");
+        ClubEvent party = event("party", "event", "Feier", "2026-06-01T10:00:00Z", "2026-06-01T12:00:00Z", "", "");
+        List<Attendance> attendances = List.of(
+                new Attendance("a1", "cup", "m", true, new BigDecimal("40")),
+                new Attendance("a2", "cup", "n", true, null));
+        Instant day = Instant.parse("2026-03-07T08:00:00Z");
+        List<BudgetEntry> budget = List.of(
+                new BudgetEntry("b1", "eventCost", new BigDecimal("60.50"), day, "Halle", "cup", ""),
+                new BudgetEntry("b2", "otherExpense", new BigDecimal("99"), day, "", "cup", ""),
+                new BudgetEntry("b3", "donation", new BigDecimal("500"), day, "", "party", ""));
+
+        List<ActivityOverview.Row> rows = ActivityOverview.rows(2026, List.of(cup, party), attendances, List.of(),
+                List.of(), Map.of(), Map.of(), budget);
+
+        assertEquals(0, new BigDecimal("100.50").compareTo(rows.get(0).cost()), "PRAE + Veranstaltungskosten only");
+        assertEquals(null, rows.get(1).cost(), "income is no cost");
     }
 
     @Test
@@ -105,8 +138,9 @@ class ActivityOverviewTest {
         ClubEvent cup = event("cup", "tournament", "Cup <A&B>", "2026-03-07T08:00:00Z", "2026-03-08T16:00:00Z", "", "");
         ClubEvent party = event("party", "event", "Feier", "2026-06-01T10:00:00Z", "2026-06-01T20:00:00Z", "Mit Buffet", "");
         List<ActivityOverview.Row> rows = List.of(
-                new ActivityOverview.Row(cup, "Turnier", List.of("Zoe Auer", "Max Berger"), ""),
-                new ActivityOverview.Row(party, "Vereinsveranstaltung", List.of(), "Mit Buffet"));
+                new ActivityOverview.Row(cup, "Turnier", List.of("Zoe Auer"), List.of("Max Berger"), "",
+                        new BigDecimal("123.456")),
+                new ActivityOverview.Row(party, "Vereinsveranstaltung", List.of(), List.of(), "Mit Buffet", null));
 
         Map<String, String> parts = unzip(ActivityOverviewXlsx.of(2026, rows));
 
@@ -119,13 +153,15 @@ class ActivityOverviewTest {
         String sheet = parts.get("xl/worksheets/sheet1.xml");
         ActivityOverviewXlsx.HEADERS.forEach(h -> assertTrue(sheet.contains(">" + h + "</t>"), h));
         assertTrue(sheet.contains("Cup &lt;A&amp;B&gt;"), sheet);
-        assertTrue(sheet.contains("Zoe Auer, Max Berger"), sheet);
+        assertTrue(sheet.contains("Zoe Auer – Betreuer:innen: Max Berger"), sheet);
         assertTrue(sheet.contains("<c r=\"A2\" s=\"2\"><v>46088</v></c><c r=\"B2\" s=\"2\"><v>46089</v></c>"),
                 "multi-day tournament gets an end date");
         assertFalse(sheet.contains("r=\"B3\""), "one-day event: no end date");
-        assertTrue(sheet.contains("<autoFilter ref=\"A1:F3\"/>"), sheet);
+        assertTrue(sheet.contains("<c r=\"F2\" s=\"4\"><v>123.46</v></c>"), "cost as a euro number");
+        assertFalse(sheet.contains("r=\"F3\""), "no cost entered: empty cell");
+        assertTrue(sheet.contains("<autoFilter ref=\"A1:G3\"/>"), sheet);
         assertTrue(parts.get("xl/workbook.xml").contains("name=\"Aktivitäten 2026\""));
-        assertTrue(parts.get("xl/workbook.xml").contains("'Aktivitäten 2026'!$A$1:$F$3</definedName>"),
+        assertTrue(parts.get("xl/workbook.xml").contains("'Aktivitäten 2026'!$A$1:$G$3</definedName>"),
                 "hidden filter range matches the autoFilter");
         assertEquals("Vereinsaktivitäten 2026.xlsx", ActivityOverviewXlsx.fileName(2026));
     }
