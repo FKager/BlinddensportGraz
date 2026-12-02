@@ -16,6 +16,9 @@ struct EventImagesSection: View {
     @State private var showGallery = false
     @State private var selectedItems: [PhotosPickerItem] = []
 
+    /// Lets the accessibility audit recognise this button (see XCUIApplication+Audit.swift).
+    static let addPhotoID = "eventImages.addPhoto"
+
     var body: some View {
         Section(heading: "Bilder (\(images.count))") {
             if let featured {
@@ -44,6 +47,7 @@ struct EventImagesSection: View {
                 Spacer()
                 PhotosPicker(selection: $selectedItems, matching: .images) {
                     Label("Hinzufügen", systemImage: "photo.badge.plus")
+                        .accessibilityIdentifier(Self.addPhotoID)
                 }
             }
         }
