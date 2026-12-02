@@ -27,17 +27,17 @@ struct TeamDetailView: View {
 
     var body: some View {
         Form {
-            Section("Team") {
-                TextField("Name", text: $team.name)
+            Section(heading: "Team") {
+                StackedField(label: "Name", text: $team.name)
                 SportPicker(selection: $team.sport, allowsNone: true)
-                TextField("Beschreibung", text: $team.descriptionText, axis: .vertical)
+                StackedField(label: "Beschreibung", text: $team.descriptionText, axis: .vertical)
                     .lineLimit(2...5)
             }
 
-            Section("Mitglieder (\(team.memberships.count))") {
+            Section(heading: "Mitglieder (\(team.memberships.count))") {
                 if team.memberships.isEmpty {
                     Text("Keine Mitglieder")
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Theme.Palette.secondary)
                 } else {
                     let sortedMemberships = team.memberships.sortedByLastName()
                     ForEach(sortedMemberships) { m in
@@ -46,8 +46,11 @@ struct TeamDetailView: View {
                                 Text(m.displayName)
                                 Text(m.subtitle)
                                     .font(.caption)
-                                    .foregroundStyle(.secondary)
+                                    .foregroundStyle(Theme.Palette.secondary)
                             }
+                            // One VoiceOver element (name, then subtitle); the
+                            // caption line alone was a too-small target.
+                            .accessibilityElement(children: .combine)
                             Spacer()
                             if canManageTeams {
                                 MembershipRoleMenu(membership: m)

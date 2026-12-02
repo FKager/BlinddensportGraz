@@ -27,6 +27,7 @@ enum AppRoute: Hashable {
     case welcomeSettings
     case catalogLists
     case budget
+    case activityOverview
 
     // Details
     case event(SportEvent)
@@ -72,6 +73,7 @@ private struct AppRouteDestination: View {
         case .welcomeSettings: WelcomeScreenSettingsView()
         case .catalogLists: CatalogListsView()
         case .budget: BudgetView(currentUser: currentUser)
+        case .activityOverview: ActivityOverviewView()
         case .event(let event): EventDetailView(event: event, currentUser: currentUser)
         case .training(let training): TrainingDetailView(training: training, currentUser: currentUser)
         case .tournament(let tournament): TournamentDetailView(tournament: tournament, currentUser: currentUser)

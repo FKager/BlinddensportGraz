@@ -159,11 +159,11 @@ class McpServerTest {
         List<String> names = list.getList("result.tools.name");
         assertTrue(names.contains("create_prae_forms"), tools);
         // The tools live in several classes (MemberTools, EventTools, ReportTools,
-        // TournamentDocumentTools); together they must offer exactly this set.
-        assertEquals(List.of("add_team_member", "create_event", "create_member",
+        // TournamentDocumentTools, ActivityTools); together they must offer exactly this set.
+        assertEquals(List.of("add_team_member", "create_activity_overview", "create_event", "create_member",
                         "create_prae_forms", "create_team", "create_tournament_reports",
                         "delete_tournament_document", "get_event", "get_member",
-                        "get_tournament_document", "list_events", "list_members",
+                        "get_tournament_document", "list_activities", "list_events", "list_members",
                         "list_sports_and_event_types", "list_teams", "list_tournament_documents",
                         "preview_prae", "set_attendance", "update_event",
                         "update_member", "upload_tournament_document", "whoami"),
@@ -239,6 +239,24 @@ class McpServerTest {
                 + "\"street\":\"\",\"zip\":\"\",\"city\":\"Graz\",\"country\":\"\","
                 + "\"start_date\":\"2026-12-05T08:00:00+00:00\",\"end_date\":\"2026-12-06T17:00:00+00:00\","
                 + "\"notes\":\"\",\"status\":\"planned\",\"team_ids\":[],\"created_by\":\"\"}]")));
+    }
+
+    @Test
+    void activitiesNeedClubManageAndListTheYearWithAnExcelLink() {
+        tournament();
+        mock.stubFor(get(urlPathEqualTo("/rest/v1/attendances")).willReturn(okJson("[]")));
+        mock.stubFor(post(urlPathEqualTo("/rest/v1/rpc/account_directory")).willReturn(okJson("[]")));
+
+        String admin = initialize(ADMIN_TOKEN);
+        assertTrue(call(ADMIN_TOKEN, admin, "list_activities", "{\"year\":2026}").contains("club.manage"));
+
+        String session = initialize(KASSA_TOKEN);
+        String list = call(KASSA_TOKEN, session, "list_activities", "{\"year\":2026}");
+        assertTrue(list.contains("Alpencup") && list.contains("2026-12-06") && list.contains("Turnier"), list);
+        assertFalse(call(KASSA_TOKEN, session, "list_activities", "{\"year\":2025}").contains("Alpencup"));
+
+        String file = call(KASSA_TOKEN, session, "create_activity_overview", "{\"year\":2026}");
+        assertTrue(file.contains("/mcp-files/") && file.contains("Vereinsaktivit"), file);
     }
 
     private void document() {

@@ -8,18 +8,18 @@ struct TrainingFieldsSections: View {
     @Environment(\.modelContext) private var modelContext
 
     var body: some View {
-        Section("Training") {
-            TextField("Titel", text: $training.title)
+        Section(heading: "Training") {
+            StackedField(label: "Titel", text: $training.title)
             SportPicker(selection: $training.sport, allowsNone: true)
-            TextField("Veranstaltungsort", text: $training.location)
+            StackedField(label: "Veranstaltungsort", text: $training.location)
         }
         EventAddressSection(event: training)
-        Section("Planung") {
+        Section(heading: "Planung") {
             DatePicker("Start", selection: $training.startDate)
                 .onChange(of: training.startDate) { training.recomputeEndDate() }
-            Stepper("Dauer: \(training.durationMinutes) min", value: $training.durationMinutes, in: 15...240, step: 15)
+            NumberPicker("Dauer", value: $training.durationMinutes, values: Array(stride(from: 15, through: 240, by: 15)), text: { "\($0) min" })
                 .onChange(of: training.durationMinutes) { training.recomputeEndDate() }
-            TextField("Schwerpunkt", text: $training.focusArea)
+            StackedField(label: "Schwerpunkt", text: $training.focusArea)
             Picker("Status", selection: $training.status) {
                 Text("Offen").tag(Training.openStatus)
                 Text("Durchgeführt").tag(Training.heldStatus)

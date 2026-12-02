@@ -21,10 +21,17 @@ jobs:
       SUPABASE_AUTH_EXTERNAL_APPLE_SECRET: unused
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: supabase/setup-cli@1dedf2c611547ede7232d26866dd3c56ab903bbb # v1.7.3
+      - uses: supabase/setup-cli@689adcfb80d947100a1eab127289b97d1fb07b13 # v3.2.0
         with:
           version: 3.1.0
       - name: Start Supabase
         run: supabase start -x studio,imgproxy,logflare,vector,supavisor,realtime,edge-runtime,postgres-meta,mailpit
       - name: Run database tests
         run: supabase test db
+      # plpgsql lint of every function (unused/shadowed variables, …).
+      - name: Lint database functions
+        run: supabase db lint --level warning --fail-on warning
+      # Supabase's Security and Performance Advisors (splinter, pinned);
+      # fails on WARN/ERROR findings not accepted in supabase/advisors-accepted.txt.
+      - name: Database advisors
+        run: supabase/scripts/advisors.sh

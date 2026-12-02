@@ -46,33 +46,9 @@ struct TournamentDetailView: View {
     // SportEvent.rosterAcrossTeams (architecture-review.md §1.2).
     var allMemberships: [TeamMembership] { tournament.rosterAcrossTeams }
 
+    /// The same people as the Teilnehmerlisten and the Sammelabrechnung.
     var attendedMemberships: [TeamMembership] {
-        allMemberships.filter { attendance(for: $0)?.attended == true }
-    }
-
-    // Splits the combined roster the old single "Mitgliederliste" used to
-    // show into the two roles the Berichte menu's "Teilnehmer Sportler" /
-    // "Teilnehmer Helfer" entries each export separately (two Sport-Austria
-    // Excel files instead of one mixed one) — mirrors the PRAE-eligibility
-    // role check above (role "coach"/"assistant" = Helfer).
-    private func isHelfer(_ membership: TeamMembership) -> Bool {
-        membership.role.isHelfer
-    }
-
-    // "Teilnehmer Sportler" must only include role == .player — NOT simply
-    // "!isHelfer" — even now that TeamMembership.role is the closed
-    // MembershipRole enum (Phase 7), an unrecognized stored value normalizes
-    // to `.other(String)` (see MembershipRole.swift), which `isHelfer` (and
-    // this check) both correctly treat as "not player" — but `!isHelfer`
-    // would WRONGLY treat it as Sportler. Excel import
-    // (TeamImportExport.importMembership) writes whatever string a
-    // spreadsheet row has, so a mistyped/unexpected role (e.g. "Trainer"
-    // instead of "coach") lands in `.other` — this explicit `== .player`
-    // check is what keeps it out of the Sportler roster; `!isHelfer` alone
-    // would have let it slip in, which is the original confirmed bug this
-    // check exists to prevent (audit.md Architecture Finding 3).
-    private func isSportler(_ membership: TeamMembership) -> Bool {
-        membership.role == .player
+        TeilnehmerlisteExporter.attendedMemberships(of: tournament)
     }
 
     // Live check against the club's name + Sportart + Zeitpunkt uniqueness
@@ -102,7 +78,7 @@ struct TournamentDetailView: View {
 
         TournamentFieldsSections(tournament: tournament)
         EventTeamsPicker(event: tournament, teams: myTeams)
-        Section("Teilnehmer:innen") {
+        Section(heading: "Teilnehmer:innen") {
             if !allMemberships.isEmpty {
                 ForEach(allMemberships) { membership in
                     // PRAE max scales with the tournament's length: PRAE's
@@ -121,21 +97,11 @@ struct TournamentDetailView: View {
                 Label("Neues Mitglied hinzufügen", systemImage: "person.badge.plus")
             }
         }
-        Section("Notizen") {
-            TextField("Notizen", text: $tournament.notes, axis: .vertical)
+        Section(heading: "Notizen") {
+            StackedField(label: "Notizen", text: $tournament.notes, axis: .vertical)
                 .lineLimit(3...6)
         }
         TournamentDocumentsSection(tournament: tournament, currentUser: currentUser)
-    }
-
-    // Localized label for `tournament.status` — mirrors the edit Picker's tags.
-    private var statusLabel: String {
-        switch tournament.status {
-        case "planned": return "Geplant"
-        case "ongoing": return "Laufend"
-        case "finished": return "Beendet"
-        default: return tournament.status
-        }
     }
 
     // Default (non-editing) presentation: every empty field is dropped, so
@@ -147,7 +113,7 @@ struct TournamentDetailView: View {
                 .disabled(true)
         }
         if !tournament.sport.isEmpty || !tournament.location.isEmpty {
-            Section("Turnier") {
+            Section(heading: "Turnier") {
                 if tournament.typeName != EventType.Behavior.tournament.defaultTypeName {
                     LabeledContent("Art der Veranstaltung", value: tournament.typeName)
                 }
@@ -160,34 +126,34 @@ struct TournamentDetailView: View {
             }
         }
         if !tournament.fullAddress.isEmpty {
-            Section("Adresse") {
+            Section(heading: "Adresse") {
                 LabeledContent("Adresse", value: tournament.fullAddress)
             }
         }
-        Section("Zeitraum") {
+        Section(heading: "Zeitraum") {
             LabeledContent("Start", value: tournament.startDate.formatted(date: .long, time: .omitted))
             LabeledContent("Ende", value: tournament.endDate.formatted(date: .long, time: .omitted))
         }
-        Section("Details") {
+        Section(heading: "Details") {
             LabeledContent("Max. Teams", value: "\(tournament.maxTeams)")
-            LabeledContent("Status", value: statusLabel)
+            LabeledContent("Status", value: tournament.statusLabel)
         }
         if !tournament.teams.isEmpty {
-            Section("Beteiligte Teams") {
+            Section(heading: "Beteiligte Teams") {
                 ForEach(tournament.teams) { team in
                     Text(team.name)
                 }
             }
         }
         if !attendedMemberships.isEmpty {
-            Section("Teilnehmer:innen") {
+            Section(heading: "Teilnehmer:innen") {
                 ForEach(attendedMemberships) { membership in
                     HStack {
                         Text(membership.displayName)
                         Spacer()
                         if let prae = attendance(for: membership)?.praeAmount, prae > 0 {
                             Text("\(Int(prae)) €")
-                                .foregroundStyle(.secondary)
+                                .foregroundStyle(Theme.Palette.secondary)
                         }
                     }
                 }
@@ -195,7 +161,7 @@ struct TournamentDetailView: View {
             }
         }
         if !tournament.notes.isEmpty {
-            Section("Notizen") {
+            Section(heading: "Notizen") {
                 Text(tournament.notes)
             }
         }
@@ -206,6 +172,7 @@ var body: some View {
     Form {
         if isEditing {
             editingSections
+            FormActionButtons(primaryTitle: "Fertig", cancelTitle: nil, onPrimary: finishEditing)
         } else {
             readOnlySections
         }
@@ -216,10 +183,7 @@ var body: some View {
         if canEdit {
             ToolbarItem(placement: .topBarTrailing) {
                 Button(isEditing ? "Fertig" : "Bearbeiten") {
-                    if isEditing {
-                        TournamentService.save(tournament, modelContext: modelContext)
-                    }
-                    isEditing.toggle()
+                    if isEditing { finishEditing() } else { isEditing = true }
                 }
             }
             ToolbarItem(placement: .topBarTrailing) {
@@ -289,10 +253,9 @@ var body: some View {
                 ort: tournament.cityWithCountry,
                 startDate: tournament.startDate,
                 endDate: tournament.endDate,
-                attendedMemberships: attendedMemberships.filter(isSportler),
+                attendedMemberships: TeilnehmerlisteExporter.sportler(of: tournament),
                 fileNamePrefix: "TN-Sportler"
             ),
-            membershipFilter: { isSportler($0) && attendance(for: $0)?.attended == true },
             kindLabel: "Teilnehmer Sportler"
         )
     }
@@ -305,10 +268,9 @@ var body: some View {
                 ort: tournament.cityWithCountry,
                 startDate: tournament.startDate,
                 endDate: tournament.endDate,
-                attendedMemberships: attendedMemberships.filter(isHelfer),
+                attendedMemberships: TeilnehmerlisteExporter.helfer(of: tournament),
                 fileNamePrefix: "TN-Helfer"
             ),
-            membershipFilter: { isHelfer($0) && attendance(for: $0)?.attended == true },
             kindLabel: "Teilnehmer Helfer"
         )
     }
@@ -338,5 +300,12 @@ var body: some View {
 
     private func deleteImage(_ image: EventImage) {
         EventImageService.delete(image, modelContext: modelContext)
+    }
+
+    /// Saves and leaves edit mode — the "Fertig" button in the bar and the
+    /// large one at the end of the form.
+    private func finishEditing() {
+        TournamentService.save(tournament, modelContext: modelContext)
+        isEditing = false
     }
 }

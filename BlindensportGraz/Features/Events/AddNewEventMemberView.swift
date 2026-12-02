@@ -42,14 +42,18 @@ struct AddNewEventMemberView: View {
             && !lastName.trimmingCharacters(in: .whitespaces).isEmpty
     }
 
+    /// What's missing; shown above the buttons and read out.
+    @State private var formMessage: String?
+
     var body: some View {
         NavigationStack {
             Form {
-                Section("Person") {
-                    TextField("Vorname", text: $firstName)
-                    TextField("Nachname", text: $lastName)
+                FormTitleHeader(title: "Neues Mitglied")
+                Section(heading: "Person") {
+                    StackedField(label: "Vorname", text: $firstName)
+                    StackedField(label: "Nachname", text: $lastName)
                 }
-                Section("Rolle") {
+                Section(heading: "Rolle") {
                     Picker("Rolle", selection: $role) {
                         Text("Sportler:in").tag(MembershipRole.player)
                         Text("Trainer:in").tag(MembershipRole.coach)
@@ -58,7 +62,7 @@ struct AddNewEventMemberView: View {
                     .pickerStyle(.segmented)
                 }
                 if role.isHelfer {
-                    Section("PRAE (€)") {
+                    Section(heading: "PRAE (€)") {
                         // Exact-amount fallback for when the desired value
                         // doesn't land on the wheel's €5 steps — user
                         // request 2026-09-14, matches TrainingDetailView/
@@ -82,19 +86,10 @@ struct AddNewEventMemberView: View {
                 Section {
                     Text("Wird der Mitgliederliste hinzugefügt (ohne die Kennzeichnung „Mitglied bei Grazer VSC“) und dem Team „\(Self.catchAllTeamName)“ zugeordnet.")
                         .font(.caption)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Theme.Palette.secondary)
                 }
-            }
-            .navigationTitle("Neues Mitglied")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button("Abbrechen") { dismiss() }
-                }
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("Hinzufügen") { addMember() }
-                        .disabled(!canSave)
-                }
+                FormActionButtons(primaryTitle: "Hinzufügen", cancelTitle: "Abbrechen", message: formMessage,
+                                  onPrimary: attemptSave, onCancel: { dismiss() })
             }
         }
     }
@@ -148,5 +143,25 @@ struct AddNewEventMemberView: View {
         }
 
         dismiss()
+    }
+
+    /// "Hinzufügen" is never greyed out: it says what's missing instead.
+    private func attemptSave() {
+        if !canSave {
+            show(String(localized: "Bitte gib Vor- und Nachnamen ein."))
+            return
+        }
+        formMessage = nil
+        performPrimary()
+    }
+
+    private func performPrimary() {
+        addMember()
+    }
+
+    /// Shown above the buttons and read out, as it appears away from the VoiceOver cursor.
+    private func show(_ message: String) {
+        formMessage = message
+        AccessibilityNotification.Announcement(message).post()
     }
 }

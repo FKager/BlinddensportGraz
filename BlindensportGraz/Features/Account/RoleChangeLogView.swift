@@ -20,47 +20,45 @@ struct RoleChangeLogView: View {
                 Label(errorMessage, systemImage: "exclamationmark.triangle")
                     .foregroundStyle(Theme.Palette.warning)
             } else if entries.isEmpty, accountEntries.isEmpty, functionEntries.isEmpty, !isLoading {
-                ContentUnavailableView("Keine Rollenänderungen",
-                                       systemImage: "clock.arrow.circlepath",
-                                       description: Text("Änderungen an Benutzerrollen erscheinen hier."))
+                EmptyStateView("Keine Rollenänderungen", systemImage: "clock.arrow.circlepath", description: "Änderungen an Benutzerrollen erscheinen hier.")
             } else {
                 if !functionEntries.isEmpty {
-                    Section("Vereinsfunktionen") {
+                    Section(heading: "Vereinsfunktionen") {
                         ForEach(functionEntries) { entry in
                             VStack(alignment: .leading, spacing: Theme.Spacing.xs) {
                                 Text("\(entry.functionLabel): \(entry.oldLabel) → \(entry.newLabel)")
                                     .font(.body)
                                 Text("Geändert von \(changedByLabel(entry.changedBy)) am \(entry.changedAt.formatted(date: .abbreviated, time: .shortened))")
                                     .font(.caption)
-                                    .foregroundStyle(.secondary)
+                                    .foregroundStyle(Theme.Palette.secondary)
                             }
                             .accessibilityElement(children: .combine)
                         }
                     }
                 }
                 if !accountEntries.isEmpty {
-                    Section("Sperren und Löschen") {
+                    Section(heading: "Sperren und Löschen") {
                         ForEach(accountEntries) { entry in
                             VStack(alignment: .leading, spacing: Theme.Spacing.xs) {
                                 Text("\(entry.targetLabel): \(entry.actionLabel)")
                                     .font(.body)
                                 Text("Von \(changedByLabel(entry.actor)) am \(entry.at.formatted(date: .abbreviated, time: .shortened))")
                                     .font(.caption)
-                                    .foregroundStyle(.secondary)
+                                    .foregroundStyle(Theme.Palette.secondary)
                             }
                             .accessibilityElement(children: .combine)
                         }
                     }
                 }
                 if !entries.isEmpty {
-                Section("Rollen") {
+                Section(heading: "Rollen") {
                 ForEach(entries) { entry in
                     VStack(alignment: .leading, spacing: Theme.Spacing.xs) {
                         Text("\(displayName(for: entry.userID)): \(label(entry.oldRole)) → \(label(entry.newRole))")
                             .font(.body)
                         Text("Geändert von \(changedByLabel(entry.changedBy)) am \(entry.changedAt.formatted(date: .abbreviated, time: .shortened))")
                             .font(.caption)
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(Theme.Palette.secondary)
                     }
                     .accessibilityElement(children: .combine)
                 }
@@ -95,7 +93,7 @@ struct RoleChangeLogView: View {
         users.first { $0.id == userID }?.displayName ?? "?"
     }
 
-    /// nil = system (migration, seed, RootCLI with the service key).
+    /// nil = system (migration, seed, the old RootCLI with the service key).
     private func changedByLabel(_ changedBy: UUID?) -> String {
         guard let changedBy else { return String(localized: "System") }
         return users.first { $0.id == changedBy }?.displayName ?? changedBy.uuidString

@@ -17,31 +17,31 @@ struct MemberDetailView: View {
 
     var body: some View {
         Form {
-            Section("Mitglied") {
-                TextField("Vorname", text: $member.firstName)
-                TextField("Nachname", text: $member.lastName)
-                TextField("Titel", text: $member.title)
+            Section(heading: "Mitglied") {
+                StackedField(label: "Vorname", text: $member.firstName)
+                StackedField(label: "Nachname", text: $member.lastName)
+                StackedField(label: "Titel", text: $member.title)
                 Picker("Geschlecht", selection: $member.gender) {
                     Text("–").tag("")
                     Text("weiblich").tag("f")
                     Text("männlich").tag("m")
                 }
                 OptionalDatePicker(label: "Geburtsdatum", date: $member.birthDate)
-                TextField("Straße", text: $member.street)
-                TextField("PLZ", text: $member.zip)
+                StackedField(label: "Straße", text: $member.street)
+                StackedField(label: "PLZ", text: $member.zip)
                     .keyboardType(.numberPad)
-                TextField("Ort", text: $member.city)
-                TextField("Land", text: $member.country)
+                StackedField(label: "Ort", text: $member.city)
+                StackedField(label: "Land", text: $member.country)
             }
-            Section("Kontakt") {
-                TextField("E-Mail", text: $member.email)
+            Section(heading: "Kontakt") {
+                StackedField(label: "E-Mail", text: $member.email)
                     .keyboardType(.emailAddress)
                     .textInputAutocapitalization(.never)
                     .autocorrectionDisabled()
-                TextField("Telefon", text: $member.phone)
+                StackedField(label: "Telefon", text: $member.phone)
                     .keyboardType(.phonePad)
             }
-            Section("Mitgliedschaft") {
+            Section(heading: "Mitgliedschaft") {
                 Picker("Status", selection: $member.status) {
                     ForEach(MemberStatus.allCases, id: \.rawValue) { status in
                         Text(status.label).tag(status.rawValue)
@@ -66,16 +66,16 @@ struct MemberDetailView: View {
                         Label("Beitrittserklärung senden", systemImage: "doc.richtext")
                     }
                 }
-                TextField("Mitgliedsnummer", text: $member.memberNumber)
+                StackedField(label: "Mitgliedsnummer", text: $member.memberNumber)
                 DatePicker("Beigetreten", selection: $member.joinedAt, displayedComponents: .date)
-                TextField("Sport-ID", text: $member.sportId)
-                TextField("SVNR", text: $member.svnr)
+                StackedField(label: "Sport-ID", text: $member.sportId)
+                StackedField(label: "SVNR", text: $member.svnr)
                 if !Validation.isPlausibleAustrianSVNR(member.svnr) {
                     Label("SVNR-Format ungewöhnlich", systemImage: "exclamationmark.triangle")
                         .font(.caption)
                         .foregroundStyle(Theme.Palette.warning)
                 }
-                TextField("IBAN", text: $member.iban)
+                StackedField(label: "IBAN", text: $member.iban)
                     .textInputAutocapitalization(.characters)
                     .autocorrectionDisabled()
                 if !Validation.ibanChecksumIsValid(member.iban) {
@@ -84,13 +84,14 @@ struct MemberDetailView: View {
                         .foregroundStyle(Theme.Palette.warning)
                 }
                 OptionalDatePicker(label: "Letzte sportärztl. Untersuchung", date: $member.lastMedicalExamination)
-                TextField("Standardfunktion", text: $member.defaultFunction)
+                StackedField(label: "Standardfunktion", text: $member.defaultFunction)
             }
             GVSCApplicationFieldsSections(model: member, includesPrivate: true)
-            Section("Notizen") {
-                TextField("Notizen", text: $member.notes, axis: .vertical)
+            Section(heading: "Notizen") {
+                StackedField(label: "Notizen", text: $member.notes, axis: .vertical)
                     .lineLimit(3...6)
             }
+            FormActionButtons(primaryTitle: "Fertig", cancelTitle: nil, onPrimary: { dismiss() })
         }
         .navigationTitle(member.fullName)
         .navigationBarTitleDisplayMode(.inline)

@@ -9,6 +9,9 @@ struct BlindensportGrazApp: App {
 
     init() {
         LegacyFileCleanup.removeMemberBackups()
+        if UITestMode.isActive {
+            UIView.setAnimationsEnabled(false)
+        }
 
         // Declared once in ModelSchema.swift — shared with the App Shortcuts
         // intents (and, later, a widget), which open their own read-only
@@ -22,6 +25,7 @@ struct BlindensportGrazApp: App {
             // outbox (architecture-review.md 2.2). Done here, before any view
             // exists, so the very first push of the session is already durable.
             SupabaseSync.shared.modelContainer = modelContainer
+            UITestMode.insertSampleData(into: modelContainer.mainContext)
         } catch {
             // The SportEvent/Training/Tournament inheritance refactor is a
             // bigger schema shape change than SwiftData's automatic
@@ -80,6 +84,9 @@ struct BlindensportGrazApp: App {
     var body: some Scene {
         WindowGroup {
             RootView()
+                // UI tests: no animations, so the accessibility audit never
+                // measures a screen mid-transition (fading text failed contrast).
+                .transaction { if UITestMode.isActive { $0.disablesAnimations = true } }
         }
         .modelContainer(modelContainer)
     }

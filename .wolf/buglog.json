@@ -11119,6 +11119,124 @@
     },
     {
       "id": "bug-660",
+      "timestamp": "2026-11-22T10:20:00.000Z",
+      "error_message": "Code review: blindensportgraz://import-invitation?file=<name> used the name unchecked; '../' could point outside the share inbox, and the import would offer and then delete that file",
+      "file": "BlindensportGraz/Shared/ShareExtensionBridge.swift",
+      "root_cause": "resolveIncoming appended the link's file name to the inbox path; cleanup removed whatever URL it got",
+      "fix": "isInboxFileName (UUID + '.' + alphanumeric extension only) guards resolveIncoming; cleanup only removes files directly in the inbox (isInInbox). ShareExtensionBridgeTests",
+      "tags": [
+        "ios",
+        "security",
+        "deep-link",
+        "path-traversal",
+        "share-extension"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-11-22T10:20:00.000Z"
+    },
+    {
+      "id": "bug-661",
+      "timestamp": "2026-11-22T12:00:00.000Z",
+      "error_message": "Review: the tournament screen's Teilnehmerliste export missed people who attended through a second team's membership or were added to the tournament directly; the Sammelabrechnung and the web UI listed them",
+      "file": "BlindensportGraz/Features/Tournaments/TournamentDetailView.swift",
+      "root_cause": "TournamentDetailView built the list from team rosters (first membership per person) and checked that membership's attendance; the Sammelabrechnung had its own copy from attendance rows",
+      "fix": "TeilnehmerlisteExporter.attendedMemberships/sportler/helfer used by both screens; shared fixture teilnehmerliste.json for app + web UI",
+      "tags": [
+        "reports",
+        "teilnehmerliste",
+        "parity",
+        "ios"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-11-22T12:00:00.000Z"
+    },
+    {
+      "id": "bug-662",
+      "timestamp": "2026-11-22T12:00:00.000Z",
+      "error_message": "Review: on the app's Trainingsfrequenzliste, a person on two teams was ticked only for their first team's trainings (web UI: either team)",
+      "file": "BlindensportGraz/Features/Reports/Trainingsfrequenzliste/TrainingsfrequenzlisteCalculation.swift",
+      "root_cause": "attendance collected per membership id, the listed person used only their first membership",
+      "fix": "attendance collected per person key (user?.id ?? member?.id ?? membership.id); new two-team scenario in trainingsfrequenzliste.json",
+      "tags": [
+        "reports",
+        "trainingsfrequenzliste",
+        "parity",
+        "ios"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-11-22T12:00:00.000Z"
+    },
+    {
+      "id": "bug-663",
+      "timestamp": "2026-11-30T19:39:26.362Z",
+      "error_message": "Significant refactor of ",
+      "file": "BlindensportGraz/Features/Budget/BudgetView.swift",
+      "root_cause": "12 lines replaced/restructured",
+      "fix": "Rewrote 17→3 lines (12 removed)",
+      "tags": [
+        "auto-detected",
+        "refactor",
+        "swift"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-11-30T19:39:26.362Z"
+    },
+    {
+      "id": "bug-664",
+      "timestamp": "2026-11-30T21:12:00+01:00",
+      "error_message": "iOS a11y audit (scripts/a11y-audit.sh) failed twice on untouched screens: 'Failed to tap … No matches found', 'Invalid target app' (accessibilityAudit -902), random hit-area findings on tab bar buttons",
+      "file": "scripts/a11y-audit.sh",
+      "root_cause": "Audit Simulator in a bad state; failures differed between runs, none on changed screens",
+      "fix": "xcrun simctl shutdown + erase the audit Simulator (id printed by the script), rerun scripts/a11y-audit.sh --ios: passed light + dark",
+      "tags": [
+        "a11y-audit",
+        "simulator",
+        "flaky",
+        "pre-push"
+      ],
+      "related_bugs": [],
+      "occurrences": 2,
+      "last_seen": "2026-11-30T21:12:00+01:00"
+    },
+    {
+      "id": "bug-665",
+      "timestamp": "2026-11-30T21:11:43.322Z",
+      "error_message": "Significant refactor of ",
+      "file": "BlindensportGrazUITests/EditScreensAccessibilityAuditUITests.swift",
+      "root_cause": "2 lines replaced/restructured",
+      "fix": "Rewrote 3→15 lines (2 removed)",
+      "tags": [
+        "auto-detected",
+        "refactor",
+        "swift"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-11-30T21:11:43.322Z"
+    },
+    {
+      "id": "bug-666",
+      "timestamp": "2026-12-01T22:10:00+01:00",
+      "error_message": "testBudget, Failed to get matching snapshots: Timed out while evaluating UI query (iOS Build and Deploy on main a9308b8, run 46705403617)",
+      "file": "BlindensportGrazUITests/SignedInAccessibilityAuditUITests.swift",
+      "root_cause": "app.descendants(matching: .any).containing(label predicate) evaluates every element's subtree; too slow on the CI runner",
+      "fix": "Query the combined PRAE row directly: descendants(.any).matching(label BEGINSWITH 'Torballtraining'); swipe fallback for the Vereinsbudget link",
+      "tags": [
+        "xcuitest",
+        "a11y-audit",
+        "ci",
+        "timeout"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-12-01T22:10:00+01:00"
+    },
+    {
+      "id": "bug-667",
       "timestamp": "2026-11-22T11:00:00.000Z",
       "error_message": "Code review: the weekly backup saved only the database; Storage files (tournament documents, photos, receipts) were never backed up, and a restore had never been tried",
       "file": ".github/workflows/supabase-maintenance.yml",
