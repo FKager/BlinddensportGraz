@@ -73,9 +73,27 @@ struct EventDetailView: View {
                 if !event.fullAddress.isEmpty {
                     LabeledContent("Adresse", value: event.fullAddress)
                 }
-                LabeledContent("Start", value: event.startDate.formatted(date: .long, time: .shortened))
-                LabeledContent("Ende", value: event.endDate.formatted(date: .long, time: .shortened))
+                if !isEditing {
+                    LabeledContent("Start", value: event.startDate.formatted(date: .long, time: .shortened))
+                    LabeledContent("Ende", value: event.endDate.formatted(date: .long, time: .shortened))
+                }
               }
+
+            if isEditing {
+                // Dates were read-only here, so a saved event could never be
+                // moved (user bug report 2026-12-02). Own section, like
+                // AddEventView's "Zeit".
+                Section(heading: "Zeit") {
+                    DatePicker("Start", selection: $event.startDate,
+                               displayedComponents: [.date, .hourAndMinute])
+                    DatePicker("Ende", selection: $event.endDate, in: event.startDate...,
+                               displayedComponents: [.date, .hourAndMinute])
+                }
+                .onChange(of: event.startDate) { _, newStart in
+                    // Keep the end on or after the start when the start moves later.
+                    if event.endDate < newStart { event.endDate = newStart }
+                }
+            }
 
             if !event.notes.isEmpty {
                 Section(heading: "Notizen") {

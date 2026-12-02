@@ -3,10 +3,10 @@ import ZIPFoundation
 
 /// Verein › "Aktivitäten" as an Excel file: one sheet, a header row
 /// (bold, frozen, with filter) and one row per event or tournament —
-/// Datum, Bis (multi-day only), Name, Art, Teilnehmer, Notiz. Written from
+/// Datum, Bis (multi-day only), Name, Art, Teilnehmer, Kosten, Notiz. Written from
 /// scratch (no template): an .xlsx is a zip of a few XML parts.
 enum ActivityOverviewExporter {
-    static let headers = ["Datum", "Bis", "Name", "Art", "Teilnehmer", "Notiz"]
+    static let headers = ["Datum", "Bis", "Name", "Art", "Teilnehmer", "Kosten", "Notiz"]
 
     static func export(year: Int, rows: [ActivityOverview.Row],
                        calendar: Calendar = ActivityOverview.clubCalendar) throws -> URL {
@@ -35,7 +35,7 @@ enum ActivityOverviewExporter {
 
     // MARK: - Sheet
 
-    /// Style ids from `styles`: 1 header, 2 date, 3 wrapped text.
+    /// Style ids from `styles`: 1 header, 2 date, 3 wrapped text, 4 euro.
     static func sheet(rows: [ActivityOverview.Row], calendar: Calendar) -> String {
         var xml = """
         <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
@@ -43,7 +43,7 @@ enum ActivityOverviewExporter {
         <sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>\
         <cols><col min="1" max="2" width="12" customWidth="1"/><col min="3" max="3" width="32" customWidth="1"/>\
         <col min="4" max="4" width="20" customWidth="1"/><col min="5" max="5" width="50" customWidth="1"/>\
-        <col min="6" max="6" width="50" customWidth="1"/></cols><sheetData>
+        <col min="6" max="6" width="14" customWidth="1"/><col min="7" max="7" width="50" customWidth="1"/></cols><sheetData>
         """
         xml += "<row r=\"1\">" + headers.enumerated().map { text(column: $0.offset, row: 1, $0.element, style: 1) }.joined() + "</row>"
         for (index, row) in rows.enumerated() {
@@ -54,11 +54,14 @@ enum ActivityOverviewExporter {
             }
             cells += text(column: 2, row: r, row.title, style: 3)
             cells += text(column: 3, row: r, row.typeName, style: 3)
-            cells += text(column: 4, row: r, row.attendees.joined(separator: ", "), style: 3)
-            cells += text(column: 5, row: r, row.notes, style: 3)
+            cells += text(column: 4, row: r, row.attendeesText, style: 3)
+            if let cost = row.cost {
+                cells += euro(column: 5, row: r, cost)
+            }
+            cells += text(column: 6, row: r, row.notes, style: 3)
             xml += "<row r=\"\(r)\">\(cells)</row>"
         }
-        xml += "</sheetData><autoFilter ref=\"A1:F\(rows.count + 1)\"/></worksheet>"
+        xml += "</sheetData><autoFilter ref=\"A1:G\(rows.count + 1)\"/></worksheet>"
         return xml
     }
 
@@ -69,6 +72,10 @@ enum ActivityOverviewExporter {
     private static func text(column: Int, row: Int, _ value: String, style: Int) -> String {
         guard !value.isEmpty else { return "" }
         return "<c r=\"\(ref(column, row))\" s=\"\(style)\" t=\"inlineStr\"><is><t xml:space=\"preserve\">\(XMLText.escape(value))</t></is></c>"
+    }
+
+    private static func euro(column: Int, row: Int, _ value: Double) -> String {
+        "<c r=\"\(ref(column, row))\" s=\"4\"><v>\((value * 100).rounded() / 100)</v></c>"
     }
 
     private static func date(column: Int, row: Int, _ value: Date, calendar: Calendar) -> String {
@@ -95,7 +102,7 @@ enum ActivityOverviewExporter {
         <workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" \
         xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">\
         <sheets><sheet name="\(XMLText.escape(sheetName))" sheetId="1" r:id="rId1"/></sheets>\
-        <definedNames><definedName name="_xlnm._FilterDatabase" localSheetId="0" hidden="1">'\(XMLText.escape(sheetName))'!$A$1:$F$\(lastRow)</definedName></definedNames>\
+        <definedNames><definedName name="_xlnm._FilterDatabase" localSheetId="0" hidden="1">'\(XMLText.escape(sheetName))'!$A$1:$G$\(lastRow)</definedName></definedNames>\
         </workbook>
         """
     }
@@ -129,16 +136,17 @@ enum ActivityOverviewExporter {
     private static let styles = """
     <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
     <styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">\
-    <numFmts count="1"><numFmt numFmtId="164" formatCode="dd.mm.yyyy"/></numFmts>\
+    <numFmts count="2"><numFmt numFmtId="164" formatCode="dd.mm.yyyy"/><numFmt numFmtId="165" formatCode="#,##0.00 &quot;€&quot;"/></numFmts>\
     <fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts>\
     <fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills>\
     <borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders>\
     <cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>\
-    <cellXfs count="4">\
+    <cellXfs count="5">\
     <xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>\
     <xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/>\
     <xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1" applyAlignment="1"><alignment vertical="top"/></xf>\
     <xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment vertical="top" wrapText="1"/></xf>\
+    <xf numFmtId="165" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1" applyAlignment="1"><alignment vertical="top"/></xf>\
     </cellXfs>\
     <cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles>\
     </styleSheet>

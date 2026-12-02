@@ -244,7 +244,11 @@ class McpServerTest {
     @Test
     void activitiesNeedClubManageAndListTheYearWithAnExcelLink() {
         tournament();
-        mock.stubFor(get(urlPathEqualTo("/rest/v1/attendances")).willReturn(okJson("[]")));
+        mock.stubFor(get(urlPathEqualTo("/rest/v1/attendances")).willReturn(okJson("[{\"id\":\"a1\",\"event_id\":\""
+                + TOURNAMENT_ID + "\",\"membership_id\":\"m1\",\"attended\":true,\"prae_amount\":40}]")));
+        mock.stubFor(get(urlPathEqualTo("/rest/v1/budget_entries")).willReturn(okJson("[{\"id\":\"b1\","
+                + "\"category\":\"eventCost\",\"amount\":60.5,\"date\":\"2026-12-05T08:00:00+00:00\",\"note\":\"\","
+                + "\"event_id\":\"" + TOURNAMENT_ID + "\",\"created_by\":\"\"}]")));
         mock.stubFor(post(urlPathEqualTo("/rest/v1/rpc/account_directory")).willReturn(okJson("[]")));
 
         String admin = initialize(ADMIN_TOKEN);
@@ -253,6 +257,7 @@ class McpServerTest {
         String session = initialize(KASSA_TOKEN);
         String list = call(KASSA_TOKEN, session, "list_activities", "{\"year\":2026}");
         assertTrue(list.contains("Alpencup") && list.contains("2026-12-06") && list.contains("Turnier"), list);
+        assertTrue(list.contains("100.5"), "cost = PRAE + Veranstaltungskosten: " + list);
         assertFalse(call(KASSA_TOKEN, session, "list_activities", "{\"year\":2025}").contains("Alpencup"));
 
         String file = call(KASSA_TOKEN, session, "create_activity_overview", "{\"year\":2026}");

@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// One row of Verein › "Aktivitäten": name, date · type, attendees, note.
+/// One row of Verein › "Aktivitäten": name, date · type, attendees, cost, note.
 /// One VoiceOver element, read in that order.
 struct ActivityRow: View {
     let row: ActivityOverview.Row
@@ -26,13 +26,13 @@ struct ActivityRow: View {
                 .foregroundStyle(Theme.Palette.secondary)
             Text(row.attendees.isEmpty
                  ? "Keine Teilnehmer:innen eingetragen"
-                 : "Teilnehmer:innen (\(row.attendees.count)): \(row.attendees.joined(separator: ", "))")
+                 : "Teilnehmer:innen (\(row.attendees.count)): \(row.attendeesText)")
                 .font(.subheadline)
-            if !row.notes.isEmpty {
-                Text("Notiz: \(row.notes)")
-                    .font(.subheadline)
-                    .foregroundStyle(Theme.Palette.secondary)
-            }
+            Text(row.cost.map { "Kosten: \($0.formatted(.currency(code: "EUR")))" } ?? "Keine Kosten eingetragen")
+                .font(.subheadline)
+            Text(row.notes.isEmpty ? "Keine Notiz" : "Notiz: \(row.notes)")
+                .font(.subheadline)
+                .foregroundStyle(Theme.Palette.secondary)
         }
         .padding(.vertical, Theme.Spacing.xxs)
         .accessibilityElement(children: .combine)

@@ -53,13 +53,13 @@ final class ActivityOverviewTests: XCTestCase {
 
     func testTournamentAttendeesAreThosePresentEventAttendeesThosePicked() throws {
         let team = Team(name: "A", sport: "Torball")
-        let zoe = Member(firstName: "Zoe", lastName: "Auer")
+        let zoe = Member(firstName: "Zoe", lastName: "Zach")
         let max = Member(firstName: "Max", lastName: "Berger")
         let absent = Member(firstName: "Ida", lastName: "Cerny")
         context.insert(team)
         [zoe, max, absent].forEach { context.insert($0) }
         let zoeIn = TeamMembership(member: zoe, team: team)
-        let maxIn = TeamMembership(member: max, team: team)
+        let maxIn = TeamMembership(member: max, team: team, role: .coach)
         let absentIn = TeamMembership(member: absent, team: team)
         [zoeIn, maxIn, absentIn].forEach { context.insert($0) }
 
@@ -79,8 +79,19 @@ final class ActivityOverviewTests: XCTestCase {
         context.insert(Attendance(event: party, membership: maxIn, attended: true)) // same person once
         try context.save()
 
-        XCTAssertEqual(ActivityOverview.attendees(of: cup), [zoeIn.displayName, maxIn.displayName])
-        XCTAssertEqual(ActivityOverview.attendees(of: party), [maxIn.displayName, absentIn.displayName])
+        let cupPeople = ActivityOverview.attendees(of: cup)
+        XCTAssertEqual(cupPeople.athletes, [zoeIn.displayName], "Sportler:innen first, though Zach sorts after Berger")
+        XCTAssertEqual(cupPeople.staff, [maxIn.displayName])
+        let partyPeople = ActivityOverview.attendees(of: party)
+        XCTAssertEqual(partyPeople.athletes, [absentIn.displayName], "picked directly, no team role: Sportler:in")
+        XCTAssertEqual(partyPeople.staff, [maxIn.displayName], "present as coach: the role decides")
+    }
+
+    func testAttendeesTextPutsTheRestAfterASeparator() {
+        XCTAssertEqual(ActivityOverview.attendeesText(athletes: ["Zoe Zach", "Ida Cerny"], staff: ["Max Berger"]),
+                       "Zoe Zach, Ida Cerny – Betreuer:innen: Max Berger")
+        XCTAssertEqual(ActivityOverview.attendeesText(athletes: ["Zoe Zach"], staff: []), "Zoe Zach")
+        XCTAssertEqual(ActivityOverview.attendeesText(athletes: [], staff: ["Max Berger"]), "Betreuer:innen: Max Berger")
     }
 
     func testYearsOfferEveryYearWithAnEventOrTournamentAndTheCurrentOne() throws {
@@ -99,6 +110,36 @@ final class ActivityOverviewTests: XCTestCase {
         XCTAssertEqual(years, [2026, 2018], "trainings don't add a year")
     }
 
+    func testCostIsPraePlusLoggedEventCostsOfTheEvent() throws {
+        let team = Team(name: "A", sport: "Torball")
+        let max = Member(firstName: "Max", lastName: "Berger")
+        context.insert(team)
+        context.insert(max)
+        let maxIn = TeamMembership(member: max, team: team)
+        context.insert(maxIn)
+        let cup = Tournament(title: "Cup", sport: "Torball", location: "Wien",
+                             startDate: date(2026, 3, 7), endDate: date(2026, 3, 7), teams: [team])
+        let party = SportEvent(title: "Feier", sport: "", location: "Graz",
+                               startDate: date(2026, 6, 1), endDate: date(2026, 6, 1))
+        party.kind = "event"
+        context.insert(cup)
+        context.insert(party)
+        let attendance = Attendance(event: cup, membership: maxIn, attended: true)
+        attendance.praeAmount = 40
+        context.insert(attendance)
+        let hall = BudgetEntry(category: .eventCost, amount: 60.5, event: cup)
+        let other = BudgetEntry(category: .otherExpense, amount: 99, event: cup)
+        let donation = BudgetEntry(category: .donation, amount: 500, event: party)
+        [hall, other, donation].forEach { context.insert($0) }
+        try context.save()
+
+        let rows = ActivityOverview.rows(year: 2026, events: try context.fetch(FetchDescriptor<SportEvent>()),
+                                         budgetEntries: [hall, other, donation], calendar: calendar)
+
+        XCTAssertEqual(rows.first { $0.title == "Cup" }?.cost, 100.5, "PRAE + Veranstaltungskosten, not other expenses")
+        XCTAssertNil(rows.first { $0.title == "Feier" }?.cost, "income is no cost")
+    }
+
     func testTheClubCalendarIsVienna() {
         XCTAssertEqual(ActivityOverview.clubCalendar.timeZone.identifier, "Europe/Vienna")
     }
@@ -111,9 +152,9 @@ final class ActivityOverviewTests: XCTestCase {
     func testExportWritesAWorkbookWithHeaderAndEscapedRows() throws {
         let rows = [
             ActivityOverview.Row(id: UUID(), startDate: date(2026, 3, 7), endDate: date(2026, 3, 8),
-                                 title: "Cup <A&B>", typeName: "Turnier", attendees: ["Zoe Auer", "Max Berger"], notes: ""),
+                                 title: "Cup <A&B>", typeName: "Turnier", athletes: ["Zoe Auer"], staff: ["Max Berger"], notes: "", cost: 123.456),
             ActivityOverview.Row(id: UUID(), startDate: date(2026, 6, 1), endDate: date(2026, 6, 1, hour: 22),
-                                 title: "Feier", typeName: "Vereinsveranstaltung", attendees: [], notes: "Mit Buffet"),
+                                 title: "Feier", typeName: "Vereinsveranstaltung", athletes: [], staff: [], notes: "Mit Buffet", cost: nil),
         ]
 
         let url = try ActivityOverviewExporter.export(year: 2026, rows: rows, calendar: calendar)
@@ -128,15 +169,17 @@ final class ActivityOverviewTests: XCTestCase {
 
         for header in ActivityOverviewExporter.headers { XCTAssertTrue(sheet.contains(">\(header)</t>"), header) }
         XCTAssertTrue(sheet.contains("Cup &lt;A&amp;B&gt;"))
-        XCTAssertTrue(sheet.contains("Zoe Auer, Max Berger"))
+        XCTAssertTrue(sheet.contains("Zoe Auer – Betreuer:innen: Max Berger"))
         XCTAssertTrue(sheet.contains("<c r=\"A2\" s=\"2\"><v>46088</v></c><c r=\"B2\" s=\"2\"><v>46089</v></c>"),
                       "multi-day tournament gets an end date")
         XCTAssertFalse(sheet.contains("r=\"B3\""), "one-day event: no end date")
         XCTAssertTrue(sheet.contains("Mit Buffet"))
-        XCTAssertTrue(sheet.contains("<autoFilter ref=\"A1:F3\"/>"))
+        XCTAssertTrue(sheet.contains("<c r=\"F2\" s=\"4\"><v>123.46</v></c>"), "cost as a euro number")
+        XCTAssertFalse(sheet.contains("r=\"F3\""), "no cost entered: empty cell")
+        XCTAssertTrue(sheet.contains("<autoFilter ref=\"A1:G3\"/>"))
         var workbook = Data()
         _ = try archive.extract(try XCTUnwrap(archive["xl/workbook.xml"])) { workbook.append($0) }
-        XCTAssertTrue(String(decoding: workbook, as: UTF8.self).contains("'Aktivitäten 2026'!$A$1:$F$3</definedName>"),
+        XCTAssertTrue(String(decoding: workbook, as: UTF8.self).contains("'Aktivitäten 2026'!$A$1:$G$3</definedName>"),
                       "hidden filter range matches the autoFilter")
         for part in archive where part.path.hasSuffix(".xml") || part.path.hasSuffix(".rels") {
             var xml = Data()

@@ -17,7 +17,7 @@ import static it.a11y.blindensport.webui.members.Dates.CLUB_ZONE;
 
 /**
  * MCP tools for Verein › "Aktivitäten": a year's events and tournaments with
- * attendees and note, as data or as the Excel file (one-time link). Same
+ * attendees, note and cost, as data or as the Excel file (one-time link). Same
  * rules as every MCP tool (see {@link McpToolSupport}); needs club.manage,
  * like the screen in the app and the web UI.
  */
@@ -34,7 +34,9 @@ public class ActivityTools {
     McpConfig config;
 
     @Tool(description = "The club's events and tournaments of a year (no trainings), by date, each with type, "
-            + "attendees (tournaments: marked present; events: the people picked plus anyone marked present) and note. "
+            + "attendees (tournaments: marked present; events: the people picked plus anyone marked present; "
+            + "athletes = team role player or picked directly, staff = every other role; attendees = athletes then staff), note and "
+            + "cost in euro (PRAE plus budget 'eventCost' entries of the event; null if none, budget part needs budget.manage). "
             + "Needs club.manage.",
             annotations = @Tool.Annotations(title = "List activities", readOnlyHint = true, destructiveHint = false, idempotentHint = true))
     String list_activities(@ToolArg(description = "Year; default the current year", required = false) Integer year) {
@@ -49,7 +51,7 @@ public class ActivityTools {
         });
     }
 
-    @Tool(description = "The same overview as list_activities as an Excel file (Datum, Bis, Name, Art, Teilnehmer, Notiz). "
+    @Tool(description = "The same overview as list_activities as an Excel file (Datum, Bis, Name, Art, Teilnehmer, Kosten, Notiz). "
             + "Returns the number of rows and a one-time download_url, valid for 10 minutes; save it with "
             + "`curl -o <file> <download_url>`. Needs club.manage.",
             annotations = @Tool.Annotations(title = "Create activity overview", readOnlyHint = false, destructiveHint = false, idempotentHint = false))
@@ -92,7 +94,10 @@ public class ActivityTools {
         row.put("title", r.event().title());
         row.put("type", r.typeName());
         row.put("attendees", r.attendees());
+        row.put("athletes", r.athletes());
+        row.put("staff", r.staff());
         row.put("notes", r.notes());
+        row.put("cost", r.cost());
         return row;
     }
 }
