@@ -6,6 +6,7 @@ GitHub artifact `supabase-prod-<date>`:
 
 - `backup/roles.sql`, `backup/schema.sql`, `backup/data.sql`: the database
   (roles, schema, data of `auth` and `public`).
+- `backup/storage-setup.sql`: the Storage buckets and their access policies.
 - `backup/storage/<bucket>/…`: the files in Supabase Storage (tournament
   documents, event photos, receipts, profile photos), once the S3 access key
   secrets are set (see below). Without them the workflow warns and backs up
@@ -63,9 +64,17 @@ Remove it afterwards with `supabase stop --no-backup`.
 
 ## 3. Restore the files
 
-The buckets themselves (names, size limits, types) come back with the schema
-(the migrations create them). Upload the files with the target project's
-Storage S3 access key (dashboard: Project Settings → Storage → S3 Access Keys):
+The buckets and their access policies are not in the database dumps (the
+storage schema is Supabase's own) and a restore doesn't run the migrations,
+so create them first from the backup's `storage-setup.sql` (buckets with
+their size limits and types, every policy on `storage.objects`):
+
+```sh
+psql "$TARGET_DB_URL" -v ON_ERROR_STOP=1 -f backup/storage-setup.sql
+```
+
+Then upload the files with the target project's Storage S3 access key
+(dashboard: Project Settings → Storage → S3 Access Keys):
 
 ```sh
 export AWS_ACCESS_KEY_ID=… AWS_SECRET_ACCESS_KEY=… AWS_DEFAULT_REGION=eu-central-1
