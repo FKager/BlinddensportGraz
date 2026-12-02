@@ -100,8 +100,8 @@ if [ "$WANT_IOS" = 0 ] && [ "$WANT_WEB" = 0 ] && [ "$FORCE" = 0 ]; then
 fi
 # "all" or "3 checks" for the log lines.
 describe() { [ "$1" = ALL ] && echo "all checks" || echo "$(echo "$1" | wc -l | tr -d ' ') checks: $(echo "$1" | tr '\n' ' ')"; }
-[ "$RUN_IOS" = 1 ] && { decide ios "${IOS_PATHS[@]}" || RUN_IOS=0; }
-[ "$RUN_WEB" = 1 ] && { decide web "${WEB_PATHS[@]}" || RUN_WEB=0; }
+[ "$RUN_IOS" = 1 ] && { decide ios "${IOS_PATHS[@]}" || { RUN_IOS=0; log "iOS: these files already passed, not checked again"; }; }
+[ "$RUN_WEB" = 1 ] && { decide web "${WEB_PATHS[@]}" || { RUN_WEB=0; log "web: these files already passed, not checked again"; }; }
 [ "$RUN_IOS" = 0 ] && [ "$RUN_WEB" = 0 ] && exit 0
 
 # Claude: a state that already failed once is not reported again (no endless
@@ -238,6 +238,10 @@ audit_web() {
         { echo "web UI axe check:"; grep -E "^FAIL|Error|error|unknown routes" "$WORK/web.log" | head -30 | sed 's/^/  /'; } >> "$FINDINGS"
         return 1
     fi
+    # AAA and best-practice findings never fail; keep them for reading.
+    grep '^report' "$WORK/web.log" > "$STATE/web-report.txt" || true
+    local n; n=$(wc -l < "$STATE/web-report.txt" | tr -d ' ')
+    [ "$n" = 0 ] || log "web: $n AAA/best-practice findings (not failing), see $STATE/web-report.txt"
     return 0
 }
 
