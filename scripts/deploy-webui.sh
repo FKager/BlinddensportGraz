@@ -43,17 +43,19 @@ say "deploying $(git log -1 --format='%h %s' "$target") (deployed now: ${prev:0:
 
 remote 'rm -rf src'
 git archive "$target:webui" | ssh -o BatchMode=yes "$HOST" "tar -x -C ~/$DIR"
-remote "echo $target > DEPLOYED_REVISION && echo \"\$(TZ=Europe/Vienna date '+%Y-%m-%d %H:%M %Z') $target $(git log -1 --format=%s "$target" | tr -d '\"$\`')\" >> deploy.log"
 
 started=$(remote 'date -u +%Y-%m-%dT%H:%M:%SZ')
 t0=$(date +%s)
 say "building and starting the container on the nuc…"
 if ! remote "$COMPOSE up -d --build >> deploy.log 2>&1"; then
     remote 'tail -25 deploy.log' || true
-    say "BUILD FAILED. The old container may still run; check with --status. Roll back: scripts/deploy-webui.sh $prev"
+    say "BUILD FAILED. The old container (${prev:0:7}) should still run; check with --status."
     exit 1
 fi
 say "built and started in $(( $(date +%s) - t0 )) s"
+# Only now: after a failed build the old container still runs the old
+# revision, and DEPLOYED_REVISION must keep naming it (--status, rollback hint).
+remote "echo $target > DEPLOYED_REVISION && echo \"\$(TZ=Europe/Vienna date '+%Y-%m-%d %H:%M %Z') $target $(git log -1 --format=%s "$target" | tr -d '\"$\`')\" >> deploy.log"
 
 failed=0
 check() { if [ "$2" = ok ]; then say "ok    $1"; else say "FAIL  $1 ($2)"; failed=1; fi; }

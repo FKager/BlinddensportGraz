@@ -1,8 +1,9 @@
 -- Sample club data for the web UI accessibility check (webui/a11y), so the
 -- tables, lists and reports have rows to check. LOCAL Supabase only
 -- (applied by .github/workflows/webui-a11y.yml and scripts/a11y-audit.sh as
--- the postgres user after the seed). Fixed ids: running it again changes
--- nothing. Dates are relative to now, so there is always something upcoming.
+-- the postgres user after the seed). Fixed ids: running it again adds
+-- nothing, but moves the event and budget dates to now again, so a local
+-- database loaded weeks ago still has something upcoming.
 
 begin;
 
@@ -40,7 +41,7 @@ insert into public.events (id, kind, title, sport, location, city, start_date, e
      now() - interval '20 days', now() - interval '19 days', default, 'finished', 6, array['a11a0000-0000-4000-8000-000000000001']::uuid[]),
   ('a11a0000-0000-4000-8000-000000000035', 'event', 'Vereinsfeier', '', 'Vereinslokal', 'Graz',
      now() + interval '15 days', now() + interval '15 days 3 hours', default, default, default, '{}')
-on conflict (id) do nothing;
+on conflict (id) do update set start_date = excluded.start_date, end_date = excluded.end_date;
 
 insert into public.attendances (id, event_id, membership_id, attended, prae_amount) values
   ('a11a0000-0000-4000-8000-000000000041', 'a11a0000-0000-4000-8000-000000000032', 'a11a0000-0000-4000-8000-000000000021', true, default),
@@ -52,7 +53,7 @@ insert into public.budget_entries (id, category, amount, date, note, event_id) v
   ('a11a0000-0000-4000-8000-000000000051', 'fixedSubsidy', 1200, now() - interval '30 days', 'Jahresförderung', null),
   ('a11a0000-0000-4000-8000-000000000052', 'eventCost', 240.50, now() - interval '19 days', 'Startgeld Herbstturnier', 'a11a0000-0000-4000-8000-000000000034'),
   ('a11a0000-0000-4000-8000-000000000053', 'otherExpense', 35, now() - interval '3 days', 'Bälle', null)
-on conflict (id) do nothing;
+on conflict (id) do update set date = excluded.date;
 
 insert into public.member_change_requests (id, member_id, requested_by, requested_at, status, first_name, last_name, city, email) values
   ('a11a0000-0000-4000-8000-000000000061', 'a11a0000-0000-4000-8000-000000000012', 'anna@example.org', now() - interval '2 days', 'pending',

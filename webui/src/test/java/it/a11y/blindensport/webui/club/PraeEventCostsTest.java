@@ -41,7 +41,7 @@ class PraeEventCostsTest {
     }
 
     @Test
-    void anEventStartingOnNewYearsEveInGrazCountsForTheOldYear() {
+    void anEventStartingAfterMidnightInGrazCountsForTheNewYear() {
         // 23:30 UTC on 31 December is already 1 January in Graz.
         List<ClubEvent> events = List.of(training("ny", "Silvester", "2026-12-31T23:30:00Z"));
         List<PraeEventCosts.Row> rows = PraeEventCosts.rows(2027, events, List.of(prae("ny", "10")));

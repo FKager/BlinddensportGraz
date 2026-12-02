@@ -148,7 +148,7 @@ List {
 Create, edit and delete through the model's `*Service` (`TeamService.save(team, modelContext:)`, `TeamService.delete(team, modelContext:)`): it saves locally, reports failures and queues the Supabase push. Don't call `modelContext.save()` from a view.
 
 ### Forms and sheets
-Data entry is a `Form` of `Section`s bound to the model with `@Bindable`. Add/edit forms open with `.sheet(isPresented:)`; use `.sheet(item:)` when the sheet shows an optional value. Errors are kept in an optional `@State` and shown with `.alert`.
+Data entry is a `Form` of `Section`s bound to the model with `@Bindable`. Add/edit forms open with `.sheet(isPresented:)`; use `.sheet(item:)` when the sheet shows an optional value. Input problems are shown above the buttons by `FormActionButtons` (its message, never a disabled button; `missingInput(...)` names what is missing and VoiceOver announces it); save or server errors are kept in an optional `@State` and shown with `.alert`.
 
 ## UI Conventions
 

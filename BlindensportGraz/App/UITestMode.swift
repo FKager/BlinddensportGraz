@@ -57,11 +57,13 @@ enum UITestMode {
             party.kind = "event"
             context.insert(party)
             // PRAE for Vereinsbudget › "PRAE nach Veranstaltung", in the current
-            // year so the list has a row (a past training stays off the schedule).
-            let year = Calendar.current.component(.year, from: .now)
+            // year so the list has a row, and in the past so it stays off the
+            // schedule: 1 January 00:01 (also on 1–8 January, when a fixed
+            // later date would still be upcoming).
+            let year = ActivityOverview.clubCalendar.component(.year, from: .now)
             let pastTraining = Training(title: "Torballtraining", sport: "Torball", location: "Graz",
-                                        startDate: Calendar.current.date(from: DateComponents(year: year, month: 1, day: 8,
-                                                                                              hour: 18)) ?? .now,
+                                        startDate: ActivityOverview.clubCalendar.date(from: DateComponents(year: year, month: 1, day: 1,
+                                                                                                           hour: 0, minute: 1)) ?? .now,
                                         teams: [team])
             context.insert(pastTraining)
             context.insert(Attendance(event: pastTraining, membership: coach, attended: true, praeAmount: 30))
