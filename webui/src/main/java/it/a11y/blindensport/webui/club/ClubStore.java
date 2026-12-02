@@ -1,6 +1,6 @@
 package it.a11y.blindensport.webui.club;
 
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 import it.a11y.blindensport.webui.club.ClubModels.Attendance;
 import it.a11y.blindensport.webui.club.ClubModels.BudgetEntry;
 import it.a11y.blindensport.webui.club.ClubModels.ClubEvent;
@@ -162,11 +162,11 @@ public final class ClubStore {
 
     private static ClubEvent event(JsonNode r) {
         List<String> teams = new ArrayList<>();
-        r.path("team_ids").forEach(t -> teams.add(t.asText().toLowerCase(Locale.ROOT)));
+        r.path("team_ids").forEach(t -> teams.add(t.asString().toLowerCase(Locale.ROOT)));
         return new ClubEvent(id(r), text(r, "kind"), text(r, "title"), text(r, "sport"), text(r, "location"),
                 text(r, "street"), text(r, "zip"), text(r, "city"), text(r, "country"), instant(r, "start_date"),
                 instant(r, "end_date"), text(r, "notes"), text(r, "status"), integer(r, "duration_minutes"),
-                r.hasNonNull("focus_area") ? r.get("focus_area").asText() : null, integer(r, "max_teams"),
+                r.hasNonNull("focus_area") ? r.get("focus_area").asString() : null, integer(r, "max_teams"),
                 teams, text(r, "created_by"), text(r, "event_type"));
     }
 
@@ -226,7 +226,7 @@ public final class ClubStore {
     public List<TrainingFavorite> favorites() {
         return rows("training_favorites", "*", "title.asc", r -> {
             List<String> teams = new ArrayList<>();
-            r.path("team_ids").forEach(t -> teams.add(t.asText().toLowerCase(Locale.ROOT)));
+            r.path("team_ids").forEach(t -> teams.add(t.asString().toLowerCase(Locale.ROOT)));
             return new TrainingFavorite(id(r), text(r, "title"), text(r, "sport"), r.path("weekday").asInt(2),
                     r.path("start_hour").asInt(), r.path("start_minute").asInt(), r.path("end_hour").asInt(),
                     r.path("end_minute").asInt(), text(r, "location"), text(r, "street"), text(r, "zip"),
@@ -407,15 +407,15 @@ public final class ClubStore {
     }
 
     private static String lower(JsonNode r, String key) {
-        return r.path(key).asText("").toLowerCase(Locale.ROOT);
+        return r.path(key).asString("").toLowerCase(Locale.ROOT);
     }
 
     private static String lowerOrNull(JsonNode r, String key) {
-        return r.hasNonNull(key) ? r.get(key).asText().toLowerCase(Locale.ROOT) : null;
+        return r.hasNonNull(key) ? r.get(key).asString().toLowerCase(Locale.ROOT) : null;
     }
 
     private static String text(JsonNode r, String key) {
-        return r.hasNonNull(key) ? r.get(key).asText() : "";
+        return r.hasNonNull(key) ? r.get(key).asString() : "";
     }
 
     private static Integer integer(JsonNode r, String key) {
@@ -423,6 +423,6 @@ public final class ClubStore {
     }
 
     private static Instant instant(JsonNode r, String key) {
-        return Dates.parseTimestamp(r.path(key).asText(null)).orElse(null);
+        return Dates.parseTimestamp(r.path(key).asString(null)).orElse(null);
     }
 }

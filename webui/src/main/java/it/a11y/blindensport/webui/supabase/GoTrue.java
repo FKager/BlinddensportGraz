@@ -1,6 +1,6 @@
 package it.a11y.blindensport.webui.supabase;
 
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 
 import java.time.Instant;
 import java.util.List;
@@ -90,7 +90,7 @@ public final class GoTrue {
         if (result.status() >= 400 && result.status() < 500) {
             return Optional.empty();
         }
-        return Optional.of(http.parse(http.check(result, "verify recovery").body()).path("access_token").asText());
+        return Optional.of(http.parse(http.check(result, "verify recovery").body()).path("access_token").asString());
     }
 
     public enum PasswordChange { DONE, SAME_PASSWORD, REFUSED }
@@ -99,7 +99,7 @@ public final class GoTrue {
         SupabaseHttp.Result result = http.send("PUT", "auth/v1/user", List.of(), Map.of("password", password),
                 Map.of(), anonKey, accessToken);
         if (result.status() >= 400 && result.status() < 500) {
-            return "same_password".equals(http.parse(result.body()).path("error_code").asText())
+            return "same_password".equals(http.parse(result.body()).path("error_code").asString())
                     ? PasswordChange.SAME_PASSWORD : PasswordChange.REFUSED;
         }
         http.check(result, "change password");
@@ -123,7 +123,7 @@ public final class GoTrue {
         Instant expiresAt = node.hasNonNull("expires_at")
                 ? Instant.ofEpochSecond(node.get("expires_at").asLong())
                 : Instant.now().plusSeconds(expiresIn);
-        return new Tokens(UUID.fromString(user.path("id").asText()), user.path("email").asText(""),
-                node.path("access_token").asText(), node.path("refresh_token").asText(), expiresAt);
+        return new Tokens(UUID.fromString(user.path("id").asString()), user.path("email").asString(""),
+                node.path("access_token").asString(), node.path("refresh_token").asString(), expiresAt);
     }
 }

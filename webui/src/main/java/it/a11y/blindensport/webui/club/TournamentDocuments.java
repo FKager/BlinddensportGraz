@@ -1,6 +1,6 @@
 package it.a11y.blindensport.webui.club;
 
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 import it.a11y.blindensport.webui.members.Dates;
 import it.a11y.blindensport.webui.supabase.Postgrest;
 import org.jboss.logging.Logger;
@@ -95,7 +95,7 @@ public final class TournamentDocuments {
     public Map<String, Integer> counts() {
         Map<String, Integer> counts = new LinkedHashMap<>();
         for (JsonNode r : db.select(TABLE, "tournament_id")) {
-            String id = r.path("tournament_id").asText("").toLowerCase(Locale.ROOT);
+            String id = r.path("tournament_id").asString("").toLowerCase(Locale.ROOT);
             if (!id.isEmpty()) {
                 counts.merge(id, 1, Integer::sum);
             }
@@ -191,11 +191,11 @@ public final class TournamentDocuments {
     private static List<Document> rows(Iterable<JsonNode> rows) {
         List<Document> documents = new ArrayList<>();
         for (JsonNode r : rows) {
-            documents.add(new Document(r.path("id").asText("").toLowerCase(Locale.ROOT),
-                    r.path("tournament_id").asText("").toLowerCase(Locale.ROOT),
-                    r.path("storage_path").asText(""), r.path("file_name").asText(""),
-                    r.path("content_type").asText(""), r.path("uploaded_by").asText(""),
-                    Dates.parseTimestamp(r.path("uploaded_at").asText("")).orElse(null)));
+            documents.add(new Document(r.path("id").asString("").toLowerCase(Locale.ROOT),
+                    r.path("tournament_id").asString("").toLowerCase(Locale.ROOT),
+                    r.path("storage_path").asString(""), r.path("file_name").asString(""),
+                    r.path("content_type").asString(""), r.path("uploaded_by").asString(""),
+                    Dates.parseTimestamp(r.path("uploaded_at").asString("")).orElse(null)));
         }
         return documents;
     }

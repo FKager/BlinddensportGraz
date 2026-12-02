@@ -1,6 +1,6 @@
 package it.a11y.blindensport.webui.club;
 
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 import it.a11y.blindensport.webui.members.Dates;
 import it.a11y.blindensport.webui.supabase.Postgrest;
 
@@ -32,8 +32,8 @@ public final class PublicSchedule {
         List<Entry> entries = new ArrayList<>();
         for (JsonNode row : db.select("public_schedule", "kind,title,location,city,start_date,end_date,status",
                 Postgrest.gte("end_date", Dates.formatTimestamp(start)), order("start_date.asc"))) {
-            if (!CANCELLED.equals(row.path("status").asText())) {
-                entries.add(new Entry(row.path("kind").asText(""), row.path("title").asText(""), place(row),
+            if (!CANCELLED.equals(row.path("status").asString())) {
+                entries.add(new Entry(row.path("kind").asString(""), row.path("title").asString(""), place(row),
                         day(row, "start_date"), day(row, "end_date")));
             }
         }
@@ -41,11 +41,11 @@ public final class PublicSchedule {
     }
 
     private static String place(JsonNode row) {
-        String location = row.path("location").asText("");
-        return location.isBlank() ? row.path("city").asText("") : location;
+        String location = row.path("location").asString("");
+        return location.isBlank() ? row.path("city").asString("") : location;
     }
 
     private static LocalDate day(JsonNode row, String key) {
-        return LocalDate.ofInstant(Dates.parseTimestamp(row.path(key).asText(null)).orElseThrow(), Dates.CLUB_ZONE);
+        return LocalDate.ofInstant(Dates.parseTimestamp(row.path(key).asString(null)).orElseThrow(), Dates.CLUB_ZONE);
     }
 }

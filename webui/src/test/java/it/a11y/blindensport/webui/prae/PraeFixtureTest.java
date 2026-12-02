@@ -1,7 +1,8 @@
 package it.a11y.blindensport.webui.prae;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import it.a11y.blindensport.webui.club.ClubModels.Attendance;
 import it.a11y.blindensport.webui.club.ClubModels.ClubEvent;
 import org.junit.jupiter.api.DynamicTest;
@@ -32,7 +33,7 @@ class PraeFixtureTest {
             new PraeForm.Person("anna", "Anna Trainer", "Trainer", "Anna", List.of(MEMBERSHIP), null);
 
     private static JsonNode fixture() throws IOException {
-        return new ObjectMapper().readTree(Files.readString(FIXTURE));
+        return new JsonMapper().readTree(Files.readString(FIXTURE));
     }
 
     private static Instant at(int year, int month, int day, int hour) {
@@ -46,7 +47,7 @@ class PraeFixtureTest {
 
     private static Attendance attendance(JsonNode a) {
         BigDecimal amount = a.path("amount").isNull() ? null : a.path("amount").decimalValue();
-        return new Attendance(a.path("event").asText() + "-anna", a.path("event").asText(), MEMBERSHIP,
+        return new Attendance(a.path("event").asString() + "-anna", a.path("event").asString(), MEMBERSHIP,
                 a.path("attended").asBoolean(), amount);
     }
 
@@ -64,14 +65,14 @@ class PraeFixtureTest {
     Stream<DynamicTest> monthFormsMatchTheSharedScenarios() throws IOException {
         List<DynamicTest> tests = new ArrayList<>();
         for (JsonNode scenario : fixture().path("month")) {
-            tests.add(DynamicTest.dynamicTest(scenario.path("name").asText(), () -> {
+            tests.add(DynamicTest.dynamicTest(scenario.path("name").asString(), () -> {
                 int month = scenario.path("month").asInt();
                 int year = scenario.path("year").asInt();
                 List<ClubEvent> trainings = new ArrayList<>();
                 for (JsonNode t : scenario.path("trainings")) {
                     Instant start = at(year, t.path("month").asInt(month), t.path("day").asInt(), t.path("hour").asInt());
-                    trainings.add(event(t.path("id").asText(), "training", t.path("title").asText(), start,
-                            start.plusSeconds(5400), t.path("status").asText("open")));
+                    trainings.add(event(t.path("id").asString(), "training", t.path("title").asString(), start,
+                            start.plusSeconds(5400), t.path("status").asString("open")));
                 }
                 List<Attendance> attendances = new ArrayList<>();
                 scenario.path("attendances").forEach(a -> attendances.add(attendance(a)));
@@ -83,7 +84,7 @@ class PraeFixtureTest {
                 for (int i = 0; i < forms.size(); i++) {
                     PraeForm form = forms.get(i);
                     JsonNode want = expected.get(i);
-                    assertEquals(want.path("purpose").asText(), form.purpose());
+                    assertEquals(want.path("purpose").asString(), form.purpose());
                     assertEquals(entries(want.path("entries")), entries(form.entries()));
                     assertEquals(want.path("total").asDouble(), form.total());
                     assertEquals(want.path("personTotal").asDouble(), form.personTotal());
@@ -103,7 +104,7 @@ class PraeFixtureTest {
     Stream<DynamicTest> tournamentFormsMatchTheSharedScenarios() throws IOException {
         List<DynamicTest> tests = new ArrayList<>();
         for (JsonNode scenario : fixture().path("tournament")) {
-            tests.add(DynamicTest.dynamicTest(scenario.path("name").asText(), () -> {
+            tests.add(DynamicTest.dynamicTest(scenario.path("name").asString(), () -> {
                 JsonNode s = scenario.path("start");
                 JsonNode e = scenario.path("end");
                 ClubEvent tournament = event("t", "tournament", "Turnier",

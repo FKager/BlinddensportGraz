@@ -1,6 +1,6 @@
 package it.a11y.blindensport.webui.members;
 
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 
 import java.time.Instant;
 import java.util.LinkedHashMap;
@@ -39,10 +39,10 @@ public record MemberPrivate(String svnr, String iban, Instant birthDate, Instant
 
     public static MemberPrivate fromRow(JsonNode row) {
         return new MemberPrivate(
-                row.path("svnr").asText(""),
-                row.path("iban").asText(""),
-                row.hasNonNull("birth_date") ? Dates.fromDay(row.get("birth_date").asText()).orElse(null) : null,
+                row.path("svnr").asString(""),
+                row.path("iban").asString(""),
+                row.hasNonNull("birth_date") ? Dates.fromDay(row.get("birth_date").asString()).orElse(null) : null,
                 row.hasNonNull("last_medical_examination")
-                        ? Dates.fromDay(row.get("last_medical_examination").asText()).orElse(null) : null);
+                        ? Dates.fromDay(row.get("last_medical_examination").asString()).orElse(null) : null);
     }
 }

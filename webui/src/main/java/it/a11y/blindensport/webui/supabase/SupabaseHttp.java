@@ -1,8 +1,8 @@
 package it.a11y.blindensport.webui.supabase;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -140,7 +140,7 @@ public final class SupabaseHttp {
     public JsonNode parse(String body) {
         try {
             return json.readTree(body == null || body.isBlank() ? "null" : body);
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             throw new IllegalStateException("Supabase answered with invalid JSON", e);
         }
     }
@@ -148,7 +148,7 @@ public final class SupabaseHttp {
     private JsonNode tryParse(String body) {
         try {
             return body == null || body.isBlank() ? null : json.readTree(body);
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             return null;
         }
     }
@@ -156,7 +156,7 @@ public final class SupabaseHttp {
     private String write(Object body) {
         try {
             return json.writeValueAsString(body);
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             throw new IllegalArgumentException("Cannot encode request body", e);
         }
     }

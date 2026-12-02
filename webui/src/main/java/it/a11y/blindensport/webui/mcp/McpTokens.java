@@ -1,6 +1,6 @@
 package it.a11y.blindensport.webui.mcp;
 
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 import it.a11y.blindensport.webui.auth.SessionExpiredException;
 import it.a11y.blindensport.webui.members.Dates;
 import it.a11y.blindensport.webui.supabase.GoTrue;
@@ -84,10 +84,10 @@ public class McpTokens {
     public List<Info> list(Postgrest db) {
         List<Info> tokens = new ArrayList<>();
         db.select("mcp_tokens", "id,label,created_at,last_used_at,expires_at", order("created_at.desc")).forEach(r ->
-                tokens.add(new Info(r.path("id").asText(), r.path("label").asText(""),
-                        Dates.parseTimestamp(r.path("created_at").asText(null)).orElse(null),
-                        Dates.parseTimestamp(r.path("last_used_at").asText(null)).orElse(null),
-                        Dates.parseTimestamp(r.path("expires_at").asText(null)).orElse(null))));
+                tokens.add(new Info(r.path("id").asString(), r.path("label").asString(""),
+                        Dates.parseTimestamp(r.path("created_at").asString(null)).orElse(null),
+                        Dates.parseTimestamp(r.path("last_used_at").asString(null)).orElse(null),
+                        Dates.parseTimestamp(r.path("expires_at").asString(null)).orElse(null))));
         return tokens;
     }
 
@@ -152,7 +152,7 @@ public class McpTokens {
             if (!rows.isArray() || rows.isEmpty()) {
                 throw new SessionExpiredException();
             }
-            String refreshToken = unseal(token, rows.get(0).path("sealed_session").asText());
+            String refreshToken = unseal(token, rows.get(0).path("sealed_session").asString());
             GoTrue.Tokens fresh = supabase.auth().refresh(refreshToken).orElseThrow(SessionExpiredException::new);
             supabase.asAnon().rpc("mcp_token_update",
                     Map.of("p_token_hash", key, "p_sealed_session", seal(token, fresh.refreshToken())));

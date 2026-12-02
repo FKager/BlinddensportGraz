@@ -1,8 +1,8 @@
 package it.a11y.blindensport.webui.ui;
 
-import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.SerializationFeature;
+import tools.jackson.core.type.TypeReference;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.SerializationFeature;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.grid.Grid;
@@ -33,6 +33,7 @@ import it.a11y.blindensport.webui.members.MemberRecord;
 import it.a11y.blindensport.webui.members.MemberStatus;
 import it.a11y.blindensport.webui.members.MemberStore;
 import jakarta.inject.Inject;
+import tools.jackson.core.JacksonException;
 
 import java.io.ByteArrayInputStream;
 import java.time.LocalDate;
@@ -191,7 +192,7 @@ public class MembersView extends AdminView {
             return DownloadResponse.error(403);
         }
         List<MemberRecord> all = new MemberStore(admin.db()).all(admin.can(Permission.MEMBERS_PRIVATE_READ));
-        byte[] bytes = json.copy().enable(SerializationFeature.INDENT_OUTPUT)
+        byte[] bytes = json.rebuild().enable(SerializationFeature.INDENT_OUTPUT).build()
                 .writeValueAsBytes(all.stream().map(MemberJson::toMap).toList());
         return new DownloadResponse(new ByteArrayInputStream(bytes),
                 "grazer-vsc-mitglieder-" + LocalDate.now() + ".json", "application/json", bytes.length);
@@ -232,7 +233,7 @@ public class MembersView extends AdminView {
         try {
             inputs = json.readValue(bytes, new TypeReference<>() {
             });
-        } catch (java.io.IOException e) {
+        } catch (JacksonException e) {
             importResult.setText("Die Datei ist kein JSON-Array von Mitgliedern.");
             Announcer.error("Import fehlgeschlagen: Die Datei ist kein JSON-Array von Mitgliedern.");
             return;

@@ -1,7 +1,8 @@
 package it.a11y.blindensport.webui.reports;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import it.a11y.blindensport.webui.club.ClubModels.Attendance;
 import it.a11y.blindensport.webui.club.ClubModels.ClubEvent;
 import it.a11y.blindensport.webui.prae.PraeForm;
@@ -47,15 +48,15 @@ class KostZFixtureTest {
     /** Coaches and assistants, by last name — what PraeCalculator.eligiblePeople gives the KostZ. */
     private static List<PraeForm.Person> eligible(JsonNode fixture) {
         Map<String, JsonNode> people = new HashMap<>();
-        fixture.path("people").forEach(p -> people.put(p.path("id").asText(), p));
+        fixture.path("people").forEach(p -> people.put(p.path("id").asString(), p));
         List<PraeForm.Person> result = new ArrayList<>();
         for (JsonNode m : fixture.path("memberships")) {
-            String role = m.path("role").asText();
+            String role = m.path("role").asString();
             if (role.equals("coach") || role.equals("assistant")) {
-                JsonNode p = people.get(m.path("person").asText());
-                result.add(new PraeForm.Person(p.path("id").asText(),
-                        p.path("first").asText() + " " + p.path("last").asText(), p.path("last").asText(),
-                        p.path("first").asText(), List.of(m.path("id").asText()), null));
+                JsonNode p = people.get(m.path("person").asString());
+                result.add(new PraeForm.Person(p.path("id").asString(),
+                        p.path("first").asString() + " " + p.path("last").asString(), p.path("last").asString(),
+                        p.path("first").asString(), List.of(m.path("id").asString()), null));
             }
         }
         result.sort(Comparator.comparing(PraeForm.Person::lastName).thenComparing(PraeForm.Person::firstName));
@@ -68,41 +69,41 @@ class KostZFixtureTest {
 
     private static List<List<Object>> people(JsonNode expected) {
         List<List<Object>> result = new ArrayList<>();
-        expected.forEach(p -> result.add(List.of(p.get(0).asText(), p.get(1).asDouble())));
+        expected.forEach(p -> result.add(List.of(p.get(0).asString(), p.get(1).asDouble())));
         return result;
     }
 
     @TestFactory
     Stream<DynamicTest> scenarios() throws IOException {
-        JsonNode fixture = new ObjectMapper().readTree(Files.readString(FIXTURE));
+        JsonNode fixture = new JsonMapper().readTree(Files.readString(FIXTURE));
         List<PraeForm.Person> eligible = eligible(fixture);
         List<DynamicTest> tests = new ArrayList<>();
         for (JsonNode s : fixture.path("month")) {
-            tests.add(DynamicTest.dynamicTest(s.path("name").asText(), () -> {
+            tests.add(DynamicTest.dynamicTest(s.path("name").asString(), () -> {
                 int month = s.path("month").asInt();
                 int year = s.path("year").asInt();
                 List<ClubEvent> events = new ArrayList<>();
                 for (JsonNode t : s.path("trainings")) {
                     Instant start = at(year, t.path("month").asInt(month), t.path("day").asInt(), t.path("hour").asInt());
-                    events.add(event(t.path("id").asText(), "training", t.path("title").asText(), start,
-                            start.plusSeconds(5400), t.path("status").asText("open")));
+                    events.add(event(t.path("id").asString(), "training", t.path("title").asString(), start,
+                            start.plusSeconds(5400), t.path("status").asString("open")));
                 }
                 for (JsonNode t : s.path("tournaments")) {
                     Instant start = at(year, month, t.path("day").asInt(), 9);
-                    events.add(event(t.path("id").asText(), "tournament", t.path("title").asText(), start,
+                    events.add(event(t.path("id").asString(), "tournament", t.path("title").asString(), start,
                             start.plusSeconds(8 * 3600), "planned"));
                 }
                 List<Attendance> attendances = new ArrayList<>();
                 int i = 0;
                 for (JsonNode a : s.path("attendances")) {
-                    attendances.add(new Attendance("a" + i++, a.path("event").asText(), a.path("membership").asText(),
+                    attendances.add(new Attendance("a" + i++, a.path("event").asString(), a.path("membership").asString(),
                             a.path("attended").asBoolean(), amount(a)));
                 }
 
                 KostZ kostz = KostZ.month(month, year, eligible, events, attendances);
 
                 JsonNode want = s.path("expected");
-                assertEquals(want.path("betrifft").asText(), kostz.betrifft());
+                assertEquals(want.path("betrifft").asString(), kostz.betrifft());
                 assertEquals(want.path("dayCount").asInt(), kostz.dayCount());
                 assertEquals(want.path("startDay").asInt(), kostz.start().getDayOfMonth());
                 assertEquals(want.path("endDay").asInt(), kostz.end().getDayOfMonth());
@@ -111,7 +112,7 @@ class KostZFixtureTest {
             }));
         }
         for (JsonNode s : fixture.path("tournament")) {
-            tests.add(DynamicTest.dynamicTest(s.path("name").asText(), () -> {
+            tests.add(DynamicTest.dynamicTest(s.path("name").asString(), () -> {
                 JsonNode a = s.path("start");
                 JsonNode e = s.path("end");
                 ClubEvent tournament = event("t", "tournament", "Turnier",
@@ -121,7 +122,7 @@ class KostZFixtureTest {
                 List<Attendance> attendances = new ArrayList<>();
                 int i = 0;
                 for (JsonNode row : s.path("attendances")) {
-                    attendances.add(new Attendance("a" + i++, "t", row.path("membership").asText(),
+                    attendances.add(new Attendance("a" + i++, "t", row.path("membership").asString(),
                             row.path("attended").asBoolean(), amount(row)));
                 }
 

@@ -1,7 +1,7 @@
 package it.a11y.blindensport.webui.members;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.node.MissingNode;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.node.MissingNode;
 import it.a11y.blindensport.webui.supabase.Postgrest;
 
 import java.time.Instant;
@@ -43,12 +43,12 @@ public final class MemberStore {
     public List<MemberRecord> all(boolean includePrivate) {
         Map<String, JsonNode> contacts = new HashMap<>();
         db.select("member_contacts", CONTACT_COLUMNS)
-                .forEach(row -> contacts.putIfAbsent(row.path("id").asText().toLowerCase(Locale.ROOT), row));
+                .forEach(row -> contacts.putIfAbsent(row.path("id").asString().toLowerCase(Locale.ROOT), row));
         Map<String, MemberPrivate> privateData = includePrivate ? allPrivate() : Map.of();
         return streamRows(db.select("members", MEMBER_COLUMNS))
                 .filter(row -> row.hasNonNull("id"))
                 .map(row -> {
-                    String id = row.get("id").asText().toLowerCase(Locale.ROOT);
+                    String id = row.get("id").asString().toLowerCase(Locale.ROOT);
                     return MemberRecord.fromRows(row, contacts.getOrDefault(id, MissingNode.getInstance()))
                             .withPrivateData(privateData.getOrDefault(id, MemberPrivate.EMPTY));
                 })
@@ -113,7 +113,7 @@ public final class MemberStore {
         }
         var members = db.select("members", "gvsc_applied_at", eq("id", key.get()));
         Instant appliedAt = members.isEmpty() ? null
-                : Dates.parseTimestamp(members.get(0).path("gvsc_applied_at").asText(null)).orElse(null);
+                : Dates.parseTimestamp(members.get(0).path("gvsc_applied_at").asString(null)).orElse(null);
         var contacts = db.select("member_contacts", MemberApplication.COLUMNS, eq("id", key.get()));
         return MemberApplication.fromRow(contacts.isEmpty() ? MissingNode.getInstance() : contacts.get(0), appliedAt);
     }
@@ -162,7 +162,7 @@ public final class MemberStore {
     private Map<String, MemberPrivate> allPrivate() {
         Map<String, MemberPrivate> result = new HashMap<>();
         db.select("member_private", PRIVATE_COLUMNS).forEach(row -> result.putIfAbsent(
-                row.path("member_id").asText().toLowerCase(Locale.ROOT), MemberPrivate.fromRow(row)));
+                row.path("member_id").asString().toLowerCase(Locale.ROOT), MemberPrivate.fromRow(row)));
         return result;
     }
 

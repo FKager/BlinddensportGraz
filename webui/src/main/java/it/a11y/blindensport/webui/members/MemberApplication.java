@@ -1,6 +1,6 @@
 package it.a11y.blindensport.webui.members;
 
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 
 import java.time.Instant;
 import java.util.LinkedHashMap;
@@ -87,17 +87,17 @@ public record MemberApplication(
     /** From a {@code member_contacts} row (missing node → empty) and the entry's applied date. */
     public static MemberApplication fromRow(JsonNode row, Instant appliedAt) {
         return new MemberApplication(
-                row.path("membership_type").asText(""),
-                row.path("citizenship").asText(""),
-                row.path("mobile").asText(""),
-                row.path("guardian_first_name").asText(""),
-                row.path("guardian_last_name").asText(""),
-                row.path("guardian_street").asText(""),
-                row.path("guardian_zip").asText(""),
-                row.path("guardian_city").asText(""),
-                row.path("guardian_phone").asText(""),
-                row.path("guardian_mobile").asText(""),
-                row.path("guardian_email").asText(""),
+                row.path("membership_type").asString(""),
+                row.path("citizenship").asString(""),
+                row.path("mobile").asString(""),
+                row.path("guardian_first_name").asString(""),
+                row.path("guardian_last_name").asString(""),
+                row.path("guardian_street").asString(""),
+                row.path("guardian_zip").asString(""),
+                row.path("guardian_city").asString(""),
+                row.path("guardian_phone").asString(""),
+                row.path("guardian_mobile").asString(""),
+                row.path("guardian_email").asString(""),
                 appliedAt);
     }
 

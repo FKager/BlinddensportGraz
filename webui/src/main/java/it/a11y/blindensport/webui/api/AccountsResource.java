@@ -1,7 +1,7 @@
 package it.a11y.blindensport.webui.api;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import it.a11y.blindensport.webui.accounts.AccountService;
 import it.a11y.blindensport.webui.accounts.AccountService.Account;
 import it.a11y.blindensport.webui.auth.AdminSession;
@@ -17,8 +17,8 @@ import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.container.ContainerRequestContext;
 import jakarta.ws.rs.core.Context;
 import jakarta.ws.rs.core.MediaType;
+import tools.jackson.core.JacksonException;
 
-import java.io.IOException;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
@@ -74,7 +74,7 @@ public class AccountsResource {
         JsonNode node;
         try {
             node = json.readTree(body == null || body.isBlank() ? "{}" : body);
-        } catch (IOException e) {
+        } catch (JacksonException e) {
             throw new ApiException(400, "Body muss JSON sein, z.B. {\"role\": \"coach\"}.");
         }
         if (!node.has("role")) {
@@ -83,7 +83,7 @@ public class AccountsResource {
         if (node.get("role").isNull()) {
             return null;
         }
-        String role = node.get("role").asText().trim().toLowerCase(Locale.ROOT);
+        String role = node.get("role").asString().trim().toLowerCase(Locale.ROOT);
         if (!AccountService.ROLES.contains(role)) {
             throw new ApiException(400, "Unbekannte Rolle \"" + role + "\": member, coach, admin, root oder null.");
         }

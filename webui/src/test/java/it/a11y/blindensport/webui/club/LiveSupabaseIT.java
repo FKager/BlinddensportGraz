@@ -1,6 +1,7 @@
 package it.a11y.blindensport.webui.club;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import it.a11y.blindensport.webui.club.ClubModels.Attendance;
 import it.a11y.blindensport.webui.club.ClubModels.BudgetEntry;
 import it.a11y.blindensport.webui.club.ClubModels.ClubEvent;
@@ -31,7 +32,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class LiveSupabaseIT {
     @Test
     void clubTablesRoundTripAsRoot() {
-        SupabaseHttp http = new SupabaseHttp(System.getenv("LIVE_SUPABASE_URL"), new ObjectMapper());
+        SupabaseHttp http = new SupabaseHttp(System.getenv("LIVE_SUPABASE_URL"), new JsonMapper());
         String anon = System.getenv("LIVE_SUPABASE_ANON_KEY");
         GoTrue.Tokens tokens = new GoTrue(http, anon).signIn(System.getenv("LIVE_EMAIL"), System.getenv("LIVE_PASSWORD")).orElseThrow();
         Postgrest db = new Postgrest(http, anon, tokens::accessToken);

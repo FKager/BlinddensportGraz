@@ -1,7 +1,6 @@
 package it.a11y.blindensport.webui.mcp;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import io.quarkiverse.mcp.server.ToolCallException;
 import io.quarkus.vertx.http.runtime.CurrentVertxRequest;
 import it.a11y.blindensport.webui.supabase.DbErrorMessages;
@@ -9,6 +8,7 @@ import it.a11y.blindensport.webui.supabase.SupabaseException;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import org.jboss.logging.Logger;
+import tools.jackson.core.JacksonException;
 
 /** The one way into an MCP tool: the signed-in user, German errors, and a log line that holds no data. */
 @ApplicationScoped
@@ -34,7 +34,7 @@ public class McpToolRunner {
             throw new ToolCallException(DbErrorMessages.german(e));
         } catch (IllegalArgumentException e) {
             throw new ToolCallException(e.getMessage());
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             throw new IllegalStateException(e);
         }
     }

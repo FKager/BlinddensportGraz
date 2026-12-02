@@ -1,9 +1,8 @@
 package it.a11y.blindensport.webui.api;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.type.TypeReference;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import it.a11y.blindensport.webui.auth.AdminSession;
 import it.a11y.blindensport.webui.auth.Permission;
 import it.a11y.blindensport.webui.members.MemberBulkImport;
@@ -28,6 +27,7 @@ import jakarta.ws.rs.container.ContainerRequestContext;
 import jakarta.ws.rs.core.Context;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
+import tools.jackson.core.JacksonException;
 
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -149,7 +149,7 @@ public class MembersResource {
         try {
             inputs = json.readValue(body == null ? "" : body, new TypeReference<>() {
             });
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             throw new ApiException(400, "Body must be a JSON array of members: " + e.getOriginalMessage());
         }
         if (inputs == null) {
@@ -186,7 +186,7 @@ public class MembersResource {
                 throw new ApiException(400, "Body must be a JSON object.");
             }
             return tree;
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             throw new ApiException(400, "Invalid JSON: " + e.getOriginalMessage());
         }
     }
@@ -194,7 +194,7 @@ public class MembersResource {
     private MemberInput decode(JsonNode tree) {
         try {
             return json.treeToValue(tree, MemberInput.class);
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             throw new ApiException(400, "Invalid member: " + e.getOriginalMessage());
         }
     }

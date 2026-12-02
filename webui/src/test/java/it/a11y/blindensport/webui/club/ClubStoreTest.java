@@ -1,6 +1,7 @@
 package it.a11y.blindensport.webui.club;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import com.github.tomakehurst.wiremock.WireMockServer;
 import it.a11y.blindensport.webui.club.ClubModels.Attendance;
 import it.a11y.blindensport.webui.club.ClubModels.BudgetEntry;
@@ -35,7 +36,7 @@ class ClubStoreTest {
         mock.start();
         mock.stubFor(post(urlPathEqualTo("/rest/v1/attendances")).willReturn(aResponse().withStatus(201)));
         mock.stubFor(post(urlPathEqualTo("/rest/v1/budget_entries")).willReturn(aResponse().withStatus(201)));
-        store = new ClubStore(new Postgrest(new SupabaseHttp(mock.baseUrl(), new ObjectMapper()), "anon", () -> "t"), ADMIN);
+        store = new ClubStore(new Postgrest(new SupabaseHttp(mock.baseUrl(), new JsonMapper()), "anon", () -> "t"), ADMIN);
     }
 
     @AfterEach

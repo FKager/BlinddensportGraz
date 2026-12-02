@@ -1,6 +1,7 @@
 package it.a11y.blindensport.webui.members;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import com.github.tomakehurst.wiremock.WireMockServer;
 import it.a11y.blindensport.webui.supabase.Postgrest;
 import it.a11y.blindensport.webui.supabase.SupabaseHttp;
@@ -41,7 +42,7 @@ class ChangeRequestStoreTest {
     void setUp() {
         mock = new WireMockServer(options().dynamicPort());
         mock.start();
-        store = new ChangeRequestStore(new Postgrest(new SupabaseHttp(mock.baseUrl(), new ObjectMapper()),
+        store = new ChangeRequestStore(new Postgrest(new SupabaseHttp(mock.baseUrl(), new JsonMapper()),
                 "anon", () -> "user-token"));
         mock.stubFor(patch(urlPathEqualTo("/rest/v1/members")).willReturn(okJson("[{\"id\":\"" + MEMBER + "\"}]")));
         mock.stubFor(patch(urlPathEqualTo("/rest/v1/member_change_requests")).willReturn(okJson("[{\"id\":\"r1\"}]")));

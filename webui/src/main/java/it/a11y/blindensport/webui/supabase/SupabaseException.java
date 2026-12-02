@@ -1,6 +1,6 @@
 package it.a11y.blindensport.webui.supabase;
 
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 
 /**
  * A Supabase call answered with a non-2xx status. {@link #code()} is the
@@ -16,12 +16,12 @@ public class SupabaseException extends RuntimeException {
     public SupabaseException(String what, int status, String body, JsonNode json) {
         super("Supabase " + what + " failed (" + status + "): " + body);
         this.status = status;
-        this.code = json != null && json.hasNonNull("code") ? json.get("code").asText() : "";
+        this.code = json != null && json.hasNonNull("code") ? json.get("code").asString() : "";
         String message = "";
         if (json != null) {
             for (String key : new String[] {"message", "msg", "error_description", "error"}) {
-                if (json.hasNonNull(key) && json.get(key).isTextual()) {
-                    message = json.get(key).asText();
+                if (json.hasNonNull(key) && json.get(key).isString()) {
+                    message = json.get(key).asString();
                     break;
                 }
             }
