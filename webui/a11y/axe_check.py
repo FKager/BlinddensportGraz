@@ -6,7 +6,10 @@ tables and reports have rows), and runs axe on it. Fails on every
 violation not listed in accepted.txt (one "rule-id route" per line, with a
 reason as a comment). CI: .github/workflows/webui-a11y.yml.
 
-    python axe_check.py http://127.0.0.1:8080 root@example.test localroot123
+    python axe_check.py http://127.0.0.1:8080 root@example.test localroot123 [route ...]
+
+With routes ("/" = start page), only those pages are checked
+(scripts/a11y-audit.sh passes the pages of the changed files).
 """
 import pathlib
 import sys
@@ -45,26 +48,40 @@ def check(page, axe, route: str) -> list[tuple[str, str, str]]:
 
 def main() -> int:
     base, email, password = sys.argv[1].rstrip("/"), sys.argv[2], sys.argv[3]
+    only = {"" if r == "/" else r.strip("/") for r in sys.argv[4:]}
+    unknown = only - set(PUBLIC) - set(SIGNED_IN)
+    if unknown:
+        print(f"unknown routes: {', '.join(sorted(unknown))} (not in PUBLIC/SIGNED_IN)")
+        return 1
+    public = [r for r in PUBLIC if not only or r in only]
+    signed_in = [r for r in SIGNED_IN if not only or r in only]
     axe = Axe()
     findings = []
     with sync_playwright() as p:
         browser = p.chromium.launch()
         page = browser.new_page(locale="de-AT")
-        for route in PUBLIC:
+        for route in public:
             page.goto(f"{base}/{route}")
             findings += check(page, axe, route)
+        if not signed_in:
+            browser.close()
+            return report(findings)
         page.goto(f"{base}/login")
         page.get_by_label("E-Mail").fill(email)
         page.get_by_label("Passwort").fill(password)
         page.get_by_role("button", name="Anmelden").click()
         page.wait_for_url(lambda url: "/login" not in url, timeout=15_000)
-        for route in SIGNED_IN:
+        for route in signed_in:
             page.goto(f"{base}/{route}")
             if "/login" in page.url:
                 findings.append(("not-signed-in", route, "redirected to /login"))
                 continue
             findings += check(page, axe, route)
         browser.close()
+    return report(findings)
+
+
+def report(findings: list[tuple[str, str, str]]) -> int:
     allowed = accepted()
     new = [f for f in findings if (f[0], f[1]) not in allowed]
     for rule, route, detail in findings:
