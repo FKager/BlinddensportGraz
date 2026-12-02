@@ -1,0 +1,107 @@
+# Which accessibility checks cover which files (scripts/a11y-audit.sh).
+#
+# One line per path prefix: <prefix> <check> [<check> ...]
+#   ios:<Class>/<test>  one XCUITest audit (BlindensportGrazUITests)
+#   ios:<Class>         all audits of a class
+#   web:<route>         one web UI page in webui/a11y/axe_check.py ("/" = start page)
+#   all                 every check of the area (shared UI)
+#   none                nothing on screen to check (logic, data, tooling)
+# The longest matching prefix decides. A changed file no line covers runs the
+# whole area and the script names it, so a new screen gets its line here.
+# GitHub CI always runs everything.
+
+# ------------------------------------------------------------ iOS app
+project.yml                                 all
+BlindensportGraz/App/                       all
+BlindensportGraz/App/AppShortcuts.swift     none
+BlindensportGraz/App/LegacyFileCleanup.swift none
+BlindensportGraz/App/ServerConfig.swift     none
+BlindensportGraz/Resources/                 all
+BlindensportGraz/Shared/                    all
+BlindensportGraz/Shared/AccessClaims.swift  none
+BlindensportGraz/Shared/AccessPolicy.swift  none
+BlindensportGraz/Shared/ActivationCode.swift none
+BlindensportGraz/Shared/ImageProcessing.swift none
+BlindensportGraz/Shared/NextEventLookup.swift none
+BlindensportGraz/Shared/SearchQuery.swift   none
+BlindensportGraz/Shared/ShareExtensionBridge.swift none
+BlindensportGraz/Shared/Validation.swift    none
+BlindensportGraz/Shared/WidgetRefresher.swift none
+BlindensportGraz/Shared/WidgetShared.swift  none
+BlindensportGraz/Shared/XMLText.swift       none
+BlindensportGraz/Models/                    none
+BlindensportGraz/Services/                  none
+BlindensportGraz/Sync/                      none
+BlindensportGraz/Supabase/                  none
+BlindensportGraz/Info.plist                 none
+BlindensportGraz/BlindensportGraz.entitlements none
+BlindensportGraz/BlindensportGrazRelease.entitlements none
+BlindensportGraz/CLAUDE.md                  none
+
+BlindensportGraz/Features/Account/          ios:AccessibilityAuditUITests/testAccount ios:AccessibilityAuditUITests/testRegister ios:AccessibilityAuditUITests/testSignIn ios:AccessibilityAuditUITests/testForgotPassword ios:SignedInAccessibilityAuditUITests/testAccount ios:FormsAccessibilityAuditUITests/testEditProfile
+BlindensportGraz/Features/Activity/         ios:SignedInAccessibilityAuditUITests/testActivityOverview
+BlindensportGraz/Features/Activity/ActivityOverviewExport.swift none
+BlindensportGraz/Features/Attendance/       ios:SignedInAccessibilityAuditUITests/testTrainingDetail ios:SignedInAccessibilityAuditUITests/testTournamentDetail
+BlindensportGraz/Features/Backup/           none
+BlindensportGraz/Features/Budget/           ios:SignedInAccessibilityAuditUITests/testBudget ios:FormsAccessibilityAuditUITests/testNewBudgetEntry
+BlindensportGraz/Features/Catalog/          ios:FormsAccessibilityAuditUITests/testNewTraining ios:FormsAccessibilityAuditUITests/testNewTournament ios:FormsAccessibilityAuditUITests/testNewEvent
+BlindensportGraz/Features/Dashboard/        ios:SignedInAccessibilityAuditUITests/testDashboard ios:AccessibilityAuditUITests/testOverview ios:AccessibilityAuditUITests/testEmptyOverview
+BlindensportGraz/Features/Events/           ios:SignedInAccessibilityAuditUITests/testEvents ios:EditScreensAccessibilityAuditUITests/testEditEvent ios:FormsAccessibilityAuditUITests/testNewEvent
+BlindensportGraz/Features/Members/          ios:EditScreensAccessibilityAuditUITests/testMember ios:FormsAccessibilityAuditUITests/testNewMember
+BlindensportGraz/Features/Reports/          none
+BlindensportGraz/Features/Reports/ReportPrintButton.swift ios:SignedInAccessibilityAuditUITests/testTrainingDetail ios:SignedInAccessibilityAuditUITests/testTournamentDetail
+BlindensportGraz/Features/Schedule/         ios:SignedInAccessibilityAuditUITests/testDashboard ios:SignedInAccessibilityAuditUITests/testEvents ios:SignedInAccessibilityAuditUITests/testTournaments ios:SignedInAccessibilityAuditUITests/testTrainings ios:AccessibilityAuditUITests/testOverview
+BlindensportGraz/Features/Teams/            ios:SignedInAccessibilityAuditUITests/testClub ios:EditScreensAccessibilityAuditUITests/testTeam ios:FormsAccessibilityAuditUITests/testNewTeam
+BlindensportGraz/Features/Teams/TeamImportExport.swift none
+BlindensportGraz/Features/Tournaments/      ios:SignedInAccessibilityAuditUITests/testTournaments ios:SignedInAccessibilityAuditUITests/testTournamentDetail ios:EditScreensAccessibilityAuditUITests/testEditTournament ios:FormsAccessibilityAuditUITests/testNewTournament
+BlindensportGraz/Features/Trainings/        ios:SignedInAccessibilityAuditUITests/testTrainings ios:SignedInAccessibilityAuditUITests/testTrainingDetail ios:EditScreensAccessibilityAuditUITests/testEditTraining ios:FormsAccessibilityAuditUITests/testNewTraining
+BlindensportGraz/Features/Welcome/          ios:AccessibilityAuditUITests/testOverview
+BlindensportGraz/Features/Members/MemberImportExport.swift none
+
+BlindensportGrazUITests/                    all
+BlindensportGrazUITests/AccessibilityAuditUITests.swift ios:AccessibilityAuditUITests
+BlindensportGrazUITests/EditScreensAccessibilityAuditUITests.swift ios:EditScreensAccessibilityAuditUITests
+BlindensportGrazUITests/FormsAccessibilityAuditUITests.swift ios:FormsAccessibilityAuditUITests
+BlindensportGrazUITests/SignedInAccessibilityAuditUITests.swift ios:SignedInAccessibilityAuditUITests
+
+# ------------------------------------------------------------ Web UI
+webui/                                      all
+webui/README.md                             none
+webui/compose.traefik.yml                   none
+webui/traefik-dynamic.yml                   none
+webui/mvnw                                  none
+webui/mvnw.cmd                              none
+webui/src/test/                             none
+webui/src/main/java/                        none
+webui/src/main/java/it/a11y/blindensport/webui/ui/ all
+webui/src/main/java/it/a11y/blindensport/webui/ui/PublicHomeView.java web:/
+webui/src/main/java/it/a11y/blindensport/webui/ui/LoginView.java web:login
+webui/src/main/java/it/a11y/blindensport/webui/ui/RegisterView.java web:registrieren
+webui/src/main/java/it/a11y/blindensport/webui/ui/ForgotPasswordView.java web:passwort-vergessen
+webui/src/main/java/it/a11y/blindensport/webui/ui/StartView.java web:uebersicht
+webui/src/main/java/it/a11y/blindensport/webui/ui/EventsView.java web:termine
+webui/src/main/java/it/a11y/blindensport/webui/ui/EventDialog.java web:termine
+webui/src/main/java/it/a11y/blindensport/webui/ui/AttendanceDialog.java web:termine
+webui/src/main/java/it/a11y/blindensport/webui/ui/TournamentDocumentsDialog.java web:termine
+webui/src/main/java/it/a11y/blindensport/webui/ui/TeamsView.java web:teams
+webui/src/main/java/it/a11y/blindensport/webui/ui/MembersView.java web:mitglieder
+webui/src/main/java/it/a11y/blindensport/webui/ui/MemberDialog.java web:mitglieder
+webui/src/main/java/it/a11y/blindensport/webui/ui/ChangeRequestsView.java web:aenderungsantraege
+webui/src/main/java/it/a11y/blindensport/webui/ui/AccountsView.java web:konten
+webui/src/main/java/it/a11y/blindensport/webui/ui/AccountDialog.java web:konten
+webui/src/main/java/it/a11y/blindensport/webui/ui/RolesView.java web:rollen
+webui/src/main/java/it/a11y/blindensport/webui/ui/RoleLogView.java web:protokoll
+webui/src/main/java/it/a11y/blindensport/webui/ui/CatalogView.java web:sportarten
+webui/src/main/java/it/a11y/blindensport/webui/ui/BudgetView.java web:budget
+webui/src/main/java/it/a11y/blindensport/webui/ui/ActivityView.java web:aktivitaeten
+webui/src/main/java/it/a11y/blindensport/webui/ui/ReportsView.java web:abrechnung
+webui/src/main/java/it/a11y/blindensport/webui/ui/TrainingsfrequenzlisteView.java web:trainingsfrequenzliste
+webui/src/main/java/it/a11y/blindensport/webui/ui/FavoritesView.java web:favoriten
+webui/src/main/java/it/a11y/blindensport/webui/ui/WelcomeView.java web:willkommen
+webui/src/main/java/it/a11y/blindensport/webui/ui/McpTokensView.java web:mcp-tokens
+webui/src/main/java/it/a11y/blindensport/webui/ui/ConfirmEmailView.java none
+webui/src/main/java/it/a11y/blindensport/webui/ui/ResetPasswordView.java none
+webui/src/main/java/it/a11y/blindensport/webui/ui/SessionCookieSetup.java none
+webui/src/main/java/it/a11y/blindensport/webui/ui/UiSession.java none
+supabase/migrations/                        none
+supabase/seed.sql                           all

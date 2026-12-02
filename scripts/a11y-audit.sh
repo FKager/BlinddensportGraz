@@ -8,9 +8,14 @@
 #   the XCUITest accessibility audits (BlindensportGrazUITests) in the
 #   Simulator, light AND dark mode, German / Austria / Vienna time like CI.
 # Web UI (webui/, supabase/migrations, supabase/seed.sql changed):
-#   axe-core over every page (webui/a11y/axe_check.py) against local
+#   axe-core over the pages (webui/a11y/axe_check.py) against local
 #   Supabase (seed root + webui/a11y/sample-data.sql, which stays in the
 #   local database) and the web UI container on port 8091.
+#
+# Only the screens/pages the changed files show are checked:
+# scripts/a11y-audit-map.txt, picked by scripts/a11y-audit-select.py. Shared
+# UI or a file the map doesn't know runs everything; so do --ios, --web and
+# --force. GitHub CI always runs everything.
 #
 # "Changed" = differs from origin/main (commits, uncommitted and untracked
 # files). A passing state is remembered (.git/a11y-audit/), so the second
@@ -79,6 +84,22 @@ else
     [ -n "$(changed_files "${IOS_PATHS[@]}")" ] && RUN_IOS=1
     [ -n "$(changed_files "${WEB_PATHS[@]}")" ] && RUN_WEB=1
 fi
+# Only the checks that cover the changed files (scripts/a11y-audit-map.txt);
+# shared UI or a file the map doesn't know runs everything ("ALL"). --ios,
+# --web and --force run everything.
+IOS_SEL=ALL WEB_SEL=ALL
+if [ "$WANT_IOS" = 0 ] && [ "$WANT_WEB" = 0 ] && [ "$FORCE" = 0 ]; then
+    if [ "$RUN_IOS" = 1 ]; then
+        IOS_SEL=$(changed_files "${IOS_PATHS[@]}" | python3 -I scripts/a11y-audit-select.py ios)
+        [ -z "$IOS_SEL" ] && { log "no iOS audit covers the changed files"; RUN_IOS=0; }
+    fi
+    if [ "$RUN_WEB" = 1 ]; then
+        WEB_SEL=$(changed_files "${WEB_PATHS[@]}" | python3 -I scripts/a11y-audit-select.py web)
+        [ -z "$WEB_SEL" ] && { log "no web page check covers the changed files"; RUN_WEB=0; }
+    fi
+fi
+# "all" or "3 checks" for the log lines.
+describe() { [ "$1" = ALL ] && echo "all checks" || echo "$(echo "$1" | wc -l | tr -d ' ') checks: $(echo "$1" | tr '\n' ' ')"; }
 [ "$RUN_IOS" = 1 ] && { decide ios "${IOS_PATHS[@]}" || RUN_IOS=0; }
 [ "$RUN_WEB" = 1 ] && { decide web "${WEB_PATHS[@]}" || RUN_WEB=0; }
 [ "$RUN_IOS" = 0 ] && [ "$RUN_WEB" = 0 ] && exit 0
@@ -134,7 +155,13 @@ booted = [d for d in devs if d["state"] == "Booted"]
 print((booted or devs or [{"udid": ""}])[0]["udid"])')
     fi
     [ -z "$device" ] && { echo "iOS: no iPhone Simulator available" >> "$FINDINGS"; return 1; }
-    log "iOS audit on Simulator $device (light + dark, ~10 min)…"
+    local only=() t
+    if [ "$IOS_SEL" = ALL ]; then
+        only=(-only-testing:BlindensportGrazUITests)
+    else
+        while read -r t; do only+=("-only-testing:BlindensportGrazUITests/$t"); done <<< "$IOS_SEL"
+    fi
+    log "iOS audit on Simulator $device, light + dark, $(describe "$IOS_SEL")…"
     xcrun simctl boot "$device" >/dev/null 2>&1 || true
     local before; before=$(xcrun simctl ui "$device" appearance 2>/dev/null || echo light)
     xcrun simctl ui "$device" content_size large >/dev/null 2>&1 || true
@@ -145,7 +172,7 @@ print((booted or devs or [{"udid": ""}])[0]["udid"])')
         local out="$WORK/ios-$appearance.log"
         TEST_RUNNER_TZ=Europe/Vienna xcodebuild test -project BlindensportGraz.xcodeproj -scheme BlindensportGraz \
             -destination "id=$device" -testLanguage de -testRegion AT \
-            -only-testing:BlindensportGrazUITests > "$out" 2>&1
+            "${only[@]}" > "$out" 2>&1
         local status=$?
         if grep -qE "\.swift:[0-9]+:[0-9]+: error" "$out"; then
             { echo "iOS build failed ($appearance):"; grep -E "\.swift:[0-9]+:[0-9]+: error" "$out" | sort -u | head -10; } >> "$FINDINGS"
@@ -171,7 +198,7 @@ audit_web() {
     command -v docker >/dev/null || { log "no docker, web audit skipped"; return 0; }
     command -v supabase >/dev/null || { log "no supabase CLI, web audit skipped"; return 0; }
     [ -f webui/a11y/axe_check.py ] || { log "no webui/a11y/axe_check.py on this branch, web audit skipped"; return 0; }
-    log "web UI axe check (local Supabase + container, ~3 min)…"
+    log "web UI axe check (local Supabase + container), $(describe "$WEB_SEL")…"
     local venv="$HOME/.cache/blindensport-a11y/venv" req=webui/a11y/requirements.txt
     if [ ! -x "$venv/bin/python" ] || ! cmp -s "$req" "$venv/requirements.txt"; then
         python3 -m venv "$venv" && "$venv/bin/pip" install -q --disable-pip-version-check -r "$req" && "$venv/bin/playwright" install chromium >/dev/null \
@@ -203,8 +230,12 @@ audit_web() {
         -e SUPABASE_SERVICE_KEY="$service" -e SESSION_COOKIE_SECURE=false bsg-webui-a11y >/dev/null
     local i
     for i in $(seq 60); do curl -sf -o /dev/null http://127.0.0.1:8091/ && break; sleep 2; done
-    if ! "$venv/bin/python" webui/a11y/axe_check.py http://127.0.0.1:8091 root@example.test localroot123 > "$WORK/web.log" 2>&1; then
-        { echo "web UI axe check:"; grep -E "^FAIL|Error|error" "$WORK/web.log" | head -30 | sed 's/^/  /'; } >> "$FINDINGS"
+    local routes=() r
+    [ "$WEB_SEL" != ALL ] && while read -r r; do routes+=("$r"); done <<< "$WEB_SEL"
+    # ${routes[@]+…}: an empty array is "unbound" under set -u in macOS bash 3.2.
+    if ! "$venv/bin/python" webui/a11y/axe_check.py http://127.0.0.1:8091 root@example.test localroot123 \
+            ${routes[@]+"${routes[@]}"} > "$WORK/web.log" 2>&1; then
+        { echo "web UI axe check:"; grep -E "^FAIL|Error|error|unknown routes" "$WORK/web.log" | head -30 | sed 's/^/  /'; } >> "$FINDINGS"
         return 1
     fi
     return 0
