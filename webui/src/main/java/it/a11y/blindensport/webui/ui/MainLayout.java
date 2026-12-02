@@ -4,6 +4,9 @@ import com.vaadin.flow.component.applayout.AppLayout;
 import com.vaadin.flow.component.applayout.DrawerToggle;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
+import com.vaadin.flow.component.HasElement;
+import com.vaadin.flow.component.html.Header;
+import com.vaadin.flow.component.html.Main;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.orderedlayout.FlexComponent;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
@@ -48,6 +51,8 @@ public class MainLayout extends AppLayout implements RouterLayout, AfterNavigati
     private final AdminSessions sessions;
     private final SideNav nav = new SideNav();
     private final Span who = new Span();
+    /** The page itself, as the {@code <main>} landmark (AppLayout has none). */
+    private final Main main = new Main();
 
     @Inject
     public MainLayout(AdminSessions sessions) {
@@ -67,10 +72,29 @@ public class MainLayout extends AppLayout implements RouterLayout, AfterNavigati
         header.setFlexGrow(1, title);
         header.setWidthFull();
         header.getStyle().set("padding-right", "var(--lumo-space-m)");
-        addToNavbar(header);
+        // <header> = banner landmark: title and "Angemeldet als …" are inside one.
+        Header banner = new Header(header);
+        banner.setWidthFull();
+        addToNavbar(banner);
 
         nav.setLabel("Bereiche");
         addToDrawer(nav);
+
+        main.setSizeFull();
+        setContent(main);
+    }
+
+    @Override
+    public void showRouterLayoutContent(HasElement content) {
+        main.getElement().removeAllChildren();
+        if (content != null) {
+            main.getElement().appendChild(content.getElement());
+        }
+    }
+
+    @Override
+    public void removeRouterLayoutContent(HasElement oldContent) {
+        main.getElement().removeAllChildren();
     }
 
     @Override

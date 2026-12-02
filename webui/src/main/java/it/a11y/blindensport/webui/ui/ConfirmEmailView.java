@@ -19,7 +19,7 @@ import java.util.regex.Pattern;
  * Where the confirmation email of a web registration leads. Confirming takes a
  * click: mail scanners open links by themselves, and the link works only once.
  */
-@Route("konto-bestaetigen")
+@Route(value = "konto-bestaetigen", layout = PublicLayout.class)
 @PageTitle("Konto bestätigen – Blindensport Graz")
 public class ConfirmEmailView extends VerticalLayout implements BeforeEnterObserver {
     private static final Pattern TOKEN = Pattern.compile("[A-Za-z0-9_-]{1,128}");

@@ -16,7 +16,7 @@ import it.a11y.blindensport.webui.auth.SignInException;
 import jakarta.inject.Inject;
 
 /** Requests a reset link by email; it leads to {@link ResetPasswordView}. */
-@Route("passwort-vergessen")
+@Route(value = "passwort-vergessen", layout = PublicLayout.class)
 @PageTitle("Passwort vergessen – Blindensport Graz")
 public class ForgotPasswordView extends VerticalLayout {
     private static final org.jboss.logging.Logger LOG = org.jboss.logging.Logger.getLogger(ForgotPasswordView.class);

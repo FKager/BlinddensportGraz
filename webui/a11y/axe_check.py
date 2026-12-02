@@ -14,6 +14,7 @@ CI: .github/workflows/webui-a11y.yml.
 With routes ("/" = start page), only those pages are checked
 (scripts/a11y-audit.sh passes the pages of the changed files).
 """
+import os
 import pathlib
 import sys
 
@@ -75,7 +76,10 @@ def main() -> int:
     findings = []
     with sync_playwright() as p:
         browser = p.chromium.launch()
-        page = browser.new_page(locale="de-AT")
+        # A11Y_COLOR_SCHEME=dark checks the dark colours (the app follows the
+        # system setting); default light.
+        scheme = os.environ.get("A11Y_COLOR_SCHEME", "light")
+        page = browser.new_page(locale="de-AT", color_scheme=scheme)
         for route in public:
             page.goto(f"{base}/{route}")
             findings += check(page, axe, route)

@@ -9,3 +9,25 @@
   padding: var(--lumo-space-m);
   max-width: 80rem;
 }
+
+/* WCAG AAA contrast (1.4.6, 7:1 for normal text): many club members have
+   low vision. Lumo's own text colours reach 4.5:1 (AA) only. Light / dark
+   values, checked against white and Lumo's dark base #233348, also on the
+   5% button background:
+   - primary (links, tertiary button text, white text on primary buttons):
+     #004aa8 = 8.3:1 / 7.6:1 on buttons; dark text #b8d5fb = 8.5:1 / 7.4:1
+   - secondary and tertiary text (field labels, helpers, placeholders):
+     Lumo's 80% / 90% steps = 8.5:1 / 9.6:1
+   - error (delete buttons, field errors): #9b1218 = 8.4:1, 7.2:1 on the
+     red button tint, white on it 8.4:1; dark text #ffc2bf = 8.4:1
+   - success / warning text: #0a5c28 = 8.2:1, #6e3b00 / dark #9be7b4, #ffd966 */
+:root {
+  --lumo-primary-color: light-dark(#004aa8, #004aa8);
+  --lumo-primary-text-color: light-dark(#004aa8, #b8d5fb);
+  --lumo-secondary-text-color: light-dark(var(--lumo-shade-80pct), var(--lumo-tint-90pct));
+  --lumo-tertiary-text-color: light-dark(var(--lumo-shade-80pct), var(--lumo-tint-90pct));
+  --lumo-error-color: light-dark(#9b1218, #9b1218);
+  --lumo-error-text-color: light-dark(#9b1218, #ffc2bf);
+  --lumo-success-text-color: light-dark(#0a5c28, #9be7b4);
+  --lumo-warning-text-color: light-dark(#6e3b00, #ffd966);
+}

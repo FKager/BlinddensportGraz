@@ -23,7 +23,7 @@ import jakarta.inject.Inject;
  * form instead of Vaadin's LoginForm so the shared limiter and the German
  * messages apply, and the error is announced to screen readers.
  */
-@Route("login")
+@Route(value = "login", layout = PublicLayout.class)
 @PageTitle("Anmelden – Blindensport Graz")
 public class LoginView extends VerticalLayout implements BeforeEnterObserver {
     private final AdminSessions sessions;
