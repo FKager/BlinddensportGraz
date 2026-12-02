@@ -70,11 +70,12 @@ extension XCUIApplication {
            element.frame.minY > self.windows.firstMatch.frame.height * 0.4 {
             return true
         }
-        // The photo picker's "Hinzufügen" (EventImagesSection) is reported
-        // clipped on the event edit screen once the Zeit pickers are there.
+        // The photo button "Hinzufügen" (id = EventImagesSection.addPhotoID,
+        // repeated here: the UI test target can't see the app's types) is
+        // reported clipped on the event edit screen with the Zeit pickers.
         // Screenshot at accessibility-extra-extra-extra-large (2026-12-02):
-        // it wraps to "Hinzufü-gen", fully readable, pickers fit too.
-        if issue.auditType == .textClipped, let element = issue.element, element.label == "Hinzufügen" {
+        // it wraps to "Hinzufü-gen", fully readable. Only this button, by id.
+        if issue.auditType == .textClipped, let element = issue.element, element.identifier == "eventImages.addPhoto" {
             return true
         }
         let element = issue.element.map { "\($0.elementType.rawValue) '\($0.label)' id='\($0.identifier)'" } ?? "-"
