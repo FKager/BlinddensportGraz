@@ -24,7 +24,7 @@ import java.util.regex.Pattern;
  * open links by themselves. The session it gives stays here until the password
  * is set, so a password Supabase refuses can be corrected without a new link.
  */
-@Route("passwort-neu")
+@Route(value = "passwort-neu", layout = PublicLayout.class)
 @PageTitle("Neues Passwort – Blindensport Graz")
 public class ResetPasswordView extends VerticalLayout implements BeforeEnterObserver {
     private static final Pattern TOKEN = Pattern.compile("[A-Za-z0-9_-]{1,128}");

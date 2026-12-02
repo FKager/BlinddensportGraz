@@ -22,7 +22,7 @@ import jakarta.inject.Inject;
  * so it sees the Übersicht until an admin approves it under App-Konten. The
  * email's link leads to {@link ConfirmEmailView}.
  */
-@Route("registrieren")
+@Route(value = "registrieren", layout = PublicLayout.class)
 @PageTitle("Registrieren – Blindensport Graz")
 public class RegisterView extends VerticalLayout {
     private final AdminSessions sessions;

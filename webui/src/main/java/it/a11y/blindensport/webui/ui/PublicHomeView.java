@@ -30,7 +30,7 @@ import java.util.List;
  * upcoming trainings and tournaments with name, day and location, like the
  * app's Übersicht. Coaches, admins and root go on to the administration.
  */
-@Route("")
+@Route(value = "", layout = PublicLayout.class)
 @PageTitle("Übersicht – Blindensport Graz")
 public class PublicHomeView extends VerticalLayout implements BeforeEnterObserver {
     private final AdminSessions sessions;
