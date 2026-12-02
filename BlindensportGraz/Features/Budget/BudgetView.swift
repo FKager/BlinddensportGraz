@@ -14,7 +14,7 @@ struct BudgetView: View {
     @Query private var entries: [BudgetEntry]
     @Query private var allAttendances: [Attendance]
 
-    @State private var year = Calendar.current.component(.year, from: .now)
+    @State private var year = ActivityOverview.clubCalendar.component(.year, from: .now)
     @State private var showAdd = false
     @State private var editingEntry: BudgetEntry?
 
@@ -23,7 +23,7 @@ struct BudgetView: View {
     }
 
     private var yearEntries: [BudgetEntry] {
-        entries.filter { Calendar.current.component(.year, from: $0.date) == year }
+        entries.filter { ActivityOverview.clubCalendar.component(.year, from: $0.date) == year }
     }
 
     private func filteredEntries(_ category: BudgetCategory) -> [BudgetEntry] {
@@ -66,11 +66,7 @@ struct BudgetView: View {
                     entryRow(entry)
                 }
                 .onDelete { offsets in delete(offsets, from: filteredEntries(.eventCost)) }
-                HStack {
-                    Text("Gesamt").bold()
-                    Spacer()
-                    Text(summary.totalEventCost, format: .currency(code: "EUR")).bold()
-                }
+                BudgetTotalRow(amount: summary.totalEventCost)
             }
 
             categorySection(.otherExpense)
@@ -106,11 +102,7 @@ struct BudgetView: View {
                 ForEach(rows) { row in
                     PraeEventRow(row: row)
                 }
-                HStack {
-                    Text("Gesamt").bold()
-                    Spacer()
-                    Text(summary.praeTotal, format: .currency(code: "EUR")).bold()
-                }
+                BudgetTotalRow(amount: summary.praeTotal)
             }
         }
     }
@@ -127,11 +119,7 @@ struct BudgetView: View {
                     entryRow(entry)
                 }
                 .onDelete { offsets in delete(offsets, from: rows) }
-                HStack {
-                    Text("Gesamt").bold()
-                    Spacer()
-                    Text(rows.map(\.amount).reduce(0, +), format: .currency(code: "EUR")).bold()
-                }
+                BudgetTotalRow(amount: rows.map(\.amount).reduce(0, +))
             }
         }
     }

@@ -9,3 +9,7 @@ fastlane/report.xml
 .wolf/hooks/_session.json
 .env
 secrets/
+
+# Python bytecode caches (scripts/a11y-audit-select.py)
+__pycache__/
+*.pyc

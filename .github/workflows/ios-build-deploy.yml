@@ -227,8 +227,12 @@ jobs:
             fi
             xcrun simctl shutdown "$DEVICE_ID" 2>/dev/null || true
             xcrun simctl erase "$DEVICE_ID"
+            # Its own SwiftPM cache too: sharing ~/Library/Caches/org.swift.swiftpm
+            # with a local build at the same time broke package checkouts
+            # ("Couldn't check out revision … unable to read tree", 2026-12-02).
             EXTRA=(-derivedDataPath "$HOME/Library/Caches/bsg-ci/DerivedData"
-                   -clonedSourcePackagesDirPath "$HOME/Library/Caches/bsg-ci/SourcePackages")
+                   -clonedSourcePackagesDirPath "$HOME/Library/Caches/bsg-ci/SourcePackages"
+                   -packageCachePath "$HOME/Library/Caches/bsg-ci/swiftpm")
           fi
           [ -n "${DEVICE_ID:-}" ] || DEVICE_ID=$(xcrun simctl list devices available -j \
             | jq -r '[.devices | to_entries[] | select(.key | test("iOS")) | .value[] | select(.name | startswith("iPhone"))][0].udid // empty')

@@ -299,6 +299,7 @@
 		DD6139935F7B35A2049EBAB0 /* SupabaseConfig.swift in Sources */ = {isa = PBXBuildFile; fileRef = 98A7600E0E1C59784CC0B68C /* SupabaseConfig.swift */; };
 		DD9A0C3D698E5C4FC09F5CB5 /* SammelabrechnungSeasonView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6797867F82D7447097840E25 /* SammelabrechnungSeasonView.swift */; };
 		DDEAB3EED2510775DC9D2B23 /* MarkdownContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 72B7C0436753DCB53AE67842 /* MarkdownContentView.swift */; };
+		DEF22303103B8985439D2FC4 /* BudgetTotalRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7098D41351EDF1CAA3415653 /* BudgetTotalRow.swift */; };
 		DF84858A74D7CAD708B99FE7 /* AccountProfileHeader.swift in Sources */ = {isa = PBXBuildFile; fileRef = F62FA2397F8879EFEB8BCA80 /* AccountProfileHeader.swift */; };
 		E078F0FDDCAF48C3334DEA71 /* TournamentRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = A705B9AEA7A9B5817719E7E4 /* TournamentRow.swift */; };
 		E09AB6461B63FCA7D0F9D864 /* FullBackup.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE38DF0A6E7CF4978175A5A8 /* FullBackup.swift */; };
@@ -535,6 +536,7 @@
 		6E5E35646349F6C24AB7DA54 /* StackedField.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StackedField.swift; sourceTree = "<group>"; };
 		6EC8FAA60C7474DA29E4638D /* FullBackupTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FullBackupTests.swift; sourceTree = "<group>"; };
 		6F17A1BCEB58EABF0C677F74 /* RolesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RolesView.swift; sourceTree = "<group>"; };
+		7098D41351EDF1CAA3415653 /* BudgetTotalRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BudgetTotalRow.swift; sourceTree = "<group>"; };
 		70D5136ACDC65BAB10C0F67F /* PersistenceServiceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PersistenceServiceTests.swift; sourceTree = "<group>"; };
 		714939FF80A1EF84FBC7C1B3 /* BlindensportGrazWidgets.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BlindensportGrazWidgets.swift; sourceTree = "<group>"; };
 		7154617AC73153B53AD50528 /* TeamsListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TeamsListView.swift; sourceTree = "<group>"; };
@@ -1156,6 +1158,7 @@
 				08FB88F61BE53F87D1330FB9 /* AddBudgetEntryView.swift */,
 				C4775FBD624777539EA5A895 /* BudgetEntryFields.swift */,
 				9CDFE4CDC68E6A85046FEDC3 /* BudgetSummary.swift */,
+				7098D41351EDF1CAA3415653 /* BudgetTotalRow.swift */,
 				2A5FB5B7037057907DA0D6A2 /* BudgetView.swift */,
 				422A033FF7F782C561B72DA4 /* EditBudgetEntryView.swift */,
 				87347F71F4586B1D821950BC /* ExpenseReceiptViews.swift */,
@@ -1507,7 +1510,7 @@
 			isa = PBXProject;
 			attributes = {
 				BuildIndependentTargetsInParallel = YES;
-				LastUpgradeCheck = 1430;
+				LastUpgradeCheck = 1600;
 				TargetAttributes = {
 					319B01F54AF342D5D0E3CCA2 = {
 						DevelopmentTeam = 5Q57Y9YT8J;
@@ -1648,6 +1651,7 @@
 				6107516CC25CBF2AF83F2E37 /* BudgetEntryFields.swift in Sources */,
 				484B32F1CCD08D30CA904DF4 /* BudgetEntryService.swift in Sources */,
 				23494C983B368EC11C866B64 /* BudgetSummary.swift in Sources */,
+				DEF22303103B8985439D2FC4 /* BudgetTotalRow.swift in Sources */,
 				ED5EE84AB196BCBFD84AC306 /* BudgetView.swift in Sources */,
 				A98E45309CFDA8A86ED73042 /* CalendarEventExport.swift in Sources */,
 				7AB2C51DB6B826277CD2F683 /* CardModifier.swift in Sources */,

@@ -31,7 +31,7 @@ enum BudgetSummary {
     }
 
     static func summary(year: Int, entries: [BudgetEntry], attendances: [Attendance],
-                        calendar: Calendar = .current) -> Summary {
+                        calendar: Calendar = ActivityOverview.clubCalendar) -> Summary {
         let yearEntries = entries.filter { isIn(year, $0.date, calendar) }
         let yearAttendances = attendances.filter { isIn(year, $0.event.startDate, calendar) }
 
@@ -64,7 +64,7 @@ enum BudgetSummary {
     /// date (oldest first), each with its PRAE total. Same year rule as
     /// `summary` (event start date), so the rows add up to `praeTotal`.
     static func praeEvents(year: Int, attendances: [Attendance],
-                           calendar: Calendar = .current) -> [PraeEventCost] {
+                           calendar: Calendar = ActivityOverview.clubCalendar) -> [PraeEventCost] {
         var totals: [UUID: (event: SportEvent, amount: Double)] = [:]
         for attendance in attendances {
             guard let amount = attendance.praeAmount,
