@@ -1,10 +1,13 @@
-"""Accessibility check of the web UI with axe-core (WCAG 2.1 A + AA).
+"""Accessibility check of the web UI with axe-core (WCAG 2.2 A + AA).
 
 Opens every page in a headless Chromium, signed out and then signed in as
 the local root from supabase/seed.sql (with sample-data.sql loaded, so
 tables and reports have rows), and runs axe on it. Fails on every
 violation not listed in accepted.txt (one "rule-id route" per line, with a
-reason as a comment). CI: .github/workflows/webui-a11y.yml.
+reason as a comment). Also runs the WCAG AAA and axe best-practice rules,
+but only reports those ("report" lines): they never fail the check, so we
+can decide rule by rule which ones become requirements.
+CI: .github/workflows/webui-a11y.yml.
 
     python axe_check.py http://127.0.0.1:8080 root@example.test localroot123 [route ...]
 
@@ -21,7 +24,8 @@ PUBLIC = ["", "login", "registrieren", "passwort-vergessen"]
 SIGNED_IN = ["uebersicht", "termine", "teams", "mitglieder", "aenderungsantraege", "konten",
              "rollen", "protokoll", "sportarten", "budget", "aktivitaeten", "abrechnung", "trainingsfrequenzliste",
              "favoriten", "willkommen", "mcp-tokens"]
-TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]
+TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22a", "wcag22aa"]
+REPORT_TAGS = ["wcag2aaa", "best-practice"]  # reported, never failing
 
 
 def accepted() -> set[tuple[str, str]]:
@@ -35,14 +39,26 @@ def accepted() -> set[tuple[str, str]]:
     return pairs
 
 
+def violations(page, axe, route: str, tags: list[str], skip: set[str] = frozenset()) -> list[tuple[str, str, str]]:
+    result = axe.run(page, options={"runOnly": {"type": "tag", "values": tags}})
+    found = []
+    for violation in result.response["violations"]:
+        if violation["id"] in skip:
+            continue
+        targets = "; ".join(" ".join(map(str, node["target"])) for node in violation["nodes"][:3])
+        found.append((violation["id"], route, f'{violation["impact"]}: {violation["help"]} [{len(violation["nodes"])}x] {targets}'))
+    return found
+
+
+REPORTED: list[tuple[str, str, str]] = []
+
+
 def check(page, axe, route: str) -> list[tuple[str, str, str]]:
     page.wait_for_load_state("networkidle")
     page.wait_for_timeout(500)  # Vaadin renders after the first response
-    result = axe.run(page, options={"runOnly": {"type": "tag", "values": TAGS}})
-    found = []
-    for violation in result.response["violations"]:
-        targets = "; ".join(" ".join(map(str, node["target"])) for node in violation["nodes"][:3])
-        found.append((violation["id"], route, f'{violation["impact"]}: {violation["help"]} [{len(violation["nodes"])}x] {targets}'))
+    found = violations(page, axe, route, TAGS)
+    # A rule tagged both AA and best-practice is already a failure above.
+    REPORTED.extend(violations(page, axe, route, REPORT_TAGS, skip={f[0] for f in found}))
     return found
 
 
@@ -87,7 +103,10 @@ def report(findings: list[tuple[str, str, str]]) -> int:
     for rule, route, detail in findings:
         mark = "accepted" if (rule, route) in allowed else "FAIL"
         print(f"{mark:8} /{route:24} {rule:28} {detail}")
-    print(f"{len(findings)} findings, {len(new)} not accepted")
+    for rule, route, detail in REPORTED:
+        print(f"{'report':8} /{route:24} {rule:28} {detail}")
+    print(f"{len(findings)} findings, {len(new)} not accepted; "
+          f"{len(REPORTED)} AAA/best-practice findings reported (not failing)")
     return 1 if new else 0
 
 
