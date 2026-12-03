@@ -1,6 +1,6 @@
 // Regenerates BlindensportGraz/Assets.xcassets/AppIcon.appiconset/icon-1024.png
 //
-//   swift generate_app_icon.swift BlindensportGraz/Assets.xcassets/AppIcon.appiconset/icon-1024.png
+//   swift scripts/generate_app_icon.swift BlindensportGraz/Assets.xcassets/AppIcon.appiconset/icon-1024.png
 //
 // Three white blind-sport marks on a solid blue background:
 //   - top-left  : "blind pedestrian" (person walking with a white cane) —

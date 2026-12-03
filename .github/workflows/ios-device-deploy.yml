@@ -33,7 +33,7 @@ name: iOS Device Deploy
 #        IOS_CI_CERTIFICATE_P12_BASE64      base64 of an exported .p12
 #                                            containing the "Apple
 #                                            Development" identity + private
-#                                            key (see download_certificate.sh)
+#                                            key (see scripts/download_certificate.sh)
 #        IOS_CI_CERTIFICATE_PASSWORD        password used when exporting that .p12
 #        IOS_CI_PROVISIONING_PROFILE_BASE64 base64 of a Development
 #                                            .mobileprovision for

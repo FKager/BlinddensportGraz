@@ -11,7 +11,7 @@
 # export, and only a genuine GUI session can show and answer that prompt.
 #
 # Usage:
-#   ./download_certificate.sh [output_path]
+#   scripts/download_certificate.sh [output_path]
 #
 # output_path defaults to ~/Desktop/BlindensportGraz-ci-cert.p12
 

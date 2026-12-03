@@ -48,6 +48,7 @@
 - CONFIRMED 2026-07-18: the user personally relies on VoiceOver to operate their phone and explicitly said they cannot meaningfully test with it turned off. Never ask this user to "just disable VoiceOver and try again" as a debugging step — it's not a viable ask. Any reproduction/verification of VoiceOver-adjacent bugs has to happen on our end (Simulator with VoiceOver enabled, or careful static/unit-level reasoning), not by asking the user to toggle accessibility settings off.
 
 - [2026-10-14] User wants a permanent, tappable sync status line ("Status: Online/Offline/…") in the account screen that starts a sync on tap, not only transient banners. Implemented as Sync/SyncStatusRow.swift (shows SyncState.lastError on failure).
+- [2026-12-03] Script locations (user correction): repo-level tooling (releases, deploys, MCP connect, signing, icon, a11y audit) goes in `scripts/`; `supabase/scripts/` only for database scripts (advisors, cutover, SQL dumps, read-only DB checks). Nothing loose at the repo root. PR #123 moved release-testflight.sh, mcp-connect.sh, download_certificate.sh, generate_app_icon.swift.
 
 ## Key Learnings
 
@@ -223,7 +224,7 @@
   Now `generate_app_icon.swift` renders Google's **Material Symbols "blind"** glyph (Apache-2.0,
   github.com/google/material-design-icons) — a single SVG path parsed to a CGPath and filled white,
   centred at 0.66 scale, on solid blue `#256DE9`. Opaque 24-bit RGB, no alpha (App Store rejects an
-  icon PNG with an alpha channel). Regenerate: `swift generate_app_icon.swift <path>`. The wanted look
+  icon PNG with an alpha channel). Regenerate: `swift scripts/generate_app_icon.swift <path>`. The wanted look
   was **white on blue** (not the old blue→purple gradient). Prefer an established open-licensed
   pictogram over hand-drawing primitives.
   [2026-09-03, later] Franz then asked to add a **Torball** (holey bell-ball) and a **tandem bike**
