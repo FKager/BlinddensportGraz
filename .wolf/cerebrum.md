@@ -223,7 +223,7 @@
   Now `generate_app_icon.swift` renders Google's **Material Symbols "blind"** glyph (Apache-2.0,
   github.com/google/material-design-icons) — a single SVG path parsed to a CGPath and filled white,
   centred at 0.66 scale, on solid blue `#256DE9`. Opaque 24-bit RGB, no alpha (App Store rejects an
-  icon PNG with an alpha channel). Regenerate: `swift generate_app_icon.swift <path>`. The wanted look
+  icon PNG with an alpha channel). Regenerate: `swift scripts/generate_app_icon.swift <path>`. The wanted look
   was **white on blue** (not the old blue→purple gradient). Prefer an established open-licensed
   pictogram over hand-drawing primitives.
   [2026-09-03, later] Franz then asked to add a **Torball** (holey bell-ball) and a **tandem bike**

@@ -3,9 +3,9 @@
 # Deploy workflow), then gives the build German What-to-Test notes and assigns
 # it to the Internal group — the workflow uploads but does not distribute.
 #
-# Usage: supabase/scripts/release-testflight.sh v0.3.1 "What-to-Test text (de)"
+# Usage: scripts/release-testflight.sh v0.3.1 "What-to-Test text (de)"
 set -euo pipefail
-cd "$(dirname "$0")/../.."
+cd "$(dirname "$0")/.."
 
 VERSION=${1:?usage: $0 <vX.Y.Z> "<notes>"}; NOTES=${2:?missing notes}
 GROUP=d1482359-274f-4cb2-95c3-cefbc4a67b95   # TestFlight group "Internal"

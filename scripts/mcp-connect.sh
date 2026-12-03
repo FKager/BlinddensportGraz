@@ -3,7 +3,7 @@
 # terminal, with no browser: it signs in with your account, creates a personal
 # token and registers it with Claude Code. Start Claude Code again afterwards.
 #
-# Usage: supabase/scripts/mcp-connect.sh <prod|staging>
+# Usage: scripts/mcp-connect.sh <prod|staging>
 #   prod     https://bs.a11y.it, registered as "blindensport"
 #   staging  the local staging web UI on 127.0.0.1:8083, as "blindensport-staging"
 #
