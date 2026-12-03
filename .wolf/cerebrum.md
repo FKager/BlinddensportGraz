@@ -48,6 +48,7 @@
 - CONFIRMED 2026-07-18: the user personally relies on VoiceOver to operate their phone and explicitly said they cannot meaningfully test with it turned off. Never ask this user to "just disable VoiceOver and try again" as a debugging step — it's not a viable ask. Any reproduction/verification of VoiceOver-adjacent bugs has to happen on our end (Simulator with VoiceOver enabled, or careful static/unit-level reasoning), not by asking the user to toggle accessibility settings off.
 
 - [2026-10-14] User wants a permanent, tappable sync status line ("Status: Online/Offline/…") in the account screen that starts a sync on tap, not only transient banners. Implemented as Sync/SyncStatusRow.swift (shows SyncState.lastError on failure).
+- [2026-12-03] Script locations (user correction): repo-level tooling (releases, deploys, MCP connect, signing, icon, a11y audit) goes in `scripts/`; `supabase/scripts/` only for database scripts (advisors, cutover, SQL dumps, read-only DB checks). Nothing loose at the repo root. PR #123 moved release-testflight.sh, mcp-connect.sh, download_certificate.sh, generate_app_icon.swift.
 
 ## Key Learnings
 
