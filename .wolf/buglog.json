@@ -11268,6 +11268,25 @@
       "related_bugs": [],
       "occurrences": 1,
       "last_seen": "2026-12-02T13:40:00+01:00"
+    },
+    {
+      "id": "bug-669",
+      "timestamp": "2026-12-03T07:00:00+01:00",
+      "error_message": "PRAE cost of an event/tournament/training stays counted after the coach/assistant is unticked; Gesamtkosten sum wrong",
+      "file": "BlindensportGraz/Services/AttendanceService.swift",
+      "root_cause": "iOS AttendanceService.mark only flipped attended and kept praeAmount; totals (SportEvent.totalPraeAmount, ActivityOverview, BudgetSummary, SeasonDashboard, web PraeEventCosts/ActivityOverview) summed praeAmount without checking attended. Web AttendanceDialog stored null but kept the field value and re-saved it on re-tick.",
+      "fix": "mark(false) sets praeAmount = nil; all cost sums count attended rows only (also covers stale rows); web dialog resets the PRAE field to 0 on untick. Tests in EventRosterTests.",
+      "tags": [
+        "prae",
+        "attendance",
+        "cost",
+        "sum",
+        "ios",
+        "webui"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-12-03T07:00:00+01:00"
     }
   ]
 }

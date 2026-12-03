@@ -191,7 +191,7 @@ nonisolated extension SportEvent {
     /// `praeAmount` is nil, not 0, when unset (see `setPraeAmount`), so this
     /// naturally excludes attendances nobody entered a PRAE amount for.
     var totalPraeAmount: Double {
-        attendances.compactMap { $0.praeAmount }.reduce(0, +)
+        attendances.filter(\.attended).compactMap { $0.praeAmount }.reduce(0, +)
     }
 }
 

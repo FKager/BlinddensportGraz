@@ -86,4 +86,41 @@ final class EventRosterTests: XCTestCase {
         XCTAssertEqual(updated.id, created.id, "same membership must reuse the same Attendance row")
         XCTAssertEqual(training.attendances.count, 1, "no duplicate row on a second mark")
     }
+
+    func testMarkingAbsentResetsPraeAndTotal() throws {
+        let context = try makeContext()
+        let team = Team(name: "A", sport: "Torball")
+        context.insert(team)
+        let coach = TeamMembership(member: member(context, first: "Kim", last: "Berg"), team: team, role: .coach)
+        context.insert(coach)
+        let training = Training(title: "T", sport: "Torball", location: "Graz", startDate: .now, teams: [team])
+        context.insert(training)
+        try context.save()
+
+        let attendance = AttendanceService.mark(true, for: coach, at: training, modelContext: context)
+        attendance.praeAmount = 40
+        XCTAssertEqual(training.totalPraeAmount, 40)
+
+        AttendanceService.mark(false, for: coach, at: training, modelContext: context)
+        XCTAssertNil(attendance.praeAmount, "unticking a coach resets PRAE to 0")
+        XCTAssertEqual(training.totalPraeAmount, 0)
+
+        AttendanceService.mark(true, for: coach, at: training, modelContext: context)
+        XCTAssertNil(attendance.praeAmount, "re-ticking does not bring the old amount back")
+    }
+
+    func testTotalIgnoresPraeOfAbsentAttendance() throws {
+        let context = try makeContext()
+        let team = Team(name: "A", sport: "Torball")
+        context.insert(team)
+        let coach = TeamMembership(member: member(context, first: "Kim", last: "Berg"), team: team, role: .coach)
+        context.insert(coach)
+        let training = Training(title: "T", sport: "Torball", location: "Graz", startDate: .now, teams: [team])
+        context.insert(training)
+        // Stale row from before the fix: absent but still carrying an amount.
+        context.insert(Attendance(event: training, membership: coach, attended: false, praeAmount: 30))
+        try context.save()
+
+        XCTAssertEqual(training.totalPraeAmount, 0)
+    }
 }

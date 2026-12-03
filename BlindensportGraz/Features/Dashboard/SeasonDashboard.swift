@@ -49,7 +49,7 @@ enum SeasonDashboard {
             tournamentsCount: tournaments.filter { isIn(year, $0.startDate, calendar) }.count,
             attendedCount: yearAttendances.filter(\.attended).count,
             totalRecords: yearAttendances.count,
-            totalPraeAmount: yearAttendances.compactMap(\.praeAmount).reduce(0, +)
+            totalPraeAmount: yearAttendances.filter(\.attended).compactMap(\.praeAmount).reduce(0, +)
         )
     }
 

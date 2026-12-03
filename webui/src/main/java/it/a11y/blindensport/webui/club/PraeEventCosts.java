@@ -36,7 +36,7 @@ public final class PraeEventCosts {
                 .collect(Collectors.toMap(ClubEvent::id, Function.identity()));
         Map<String, BigDecimal> totals = new LinkedHashMap<>();
         for (Attendance a : attendances) {
-            if (a.praeAmount() != null && byId.containsKey(a.eventId())) {
+            if (a.attended() && a.praeAmount() != null && byId.containsKey(a.eventId())) {
                 totals.merge(a.eventId(), a.praeAmount(), BigDecimal::add);
             }
         }

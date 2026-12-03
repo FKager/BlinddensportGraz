@@ -21,6 +21,8 @@ enum AttendanceService {
                      modelContext: ModelContext) -> Attendance {
         if let existing = event.attendances.first(where: { $0.membership.id == membership.id }) {
             existing.attended = attended
+            // PRAE only for someone present: unticking resets it to 0 (nil).
+            if !attended { existing.praeAmount = nil }
             return existing
         }
         let record = Attendance(event: event, membership: membership, attended: attended)

@@ -72,7 +72,7 @@ enum ActivityOverview {
     /// PRAE amounts of the event's attendances plus its `.eventCost` budget
     /// entries — the split `BudgetSummary.totalEventCost` adds up for the year.
     static func cost(of event: SportEvent, budgetEntries: [BudgetEntry]) -> Double? {
-        let prae = event.attendances.compactMap(\.praeAmount)
+        let prae = event.attendances.filter(\.attended).compactMap(\.praeAmount)
         let logged = budgetEntries.filter { $0.category == .eventCost && $0.event?.id == event.id }.map(\.amount)
         guard !prae.isEmpty || !logged.isEmpty else { return nil }
         return (prae + logged).reduce(0, +)
