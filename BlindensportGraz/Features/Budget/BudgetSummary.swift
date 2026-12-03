@@ -44,7 +44,7 @@ enum BudgetSummary {
             fixedSubsidyTotal: total(.fixedSubsidy),
             donationTotal: total(.donation),
             loggedEventCostTotal: total(.eventCost),
-            praeTotal: yearAttendances.compactMap(\.praeAmount).reduce(0, +),
+            praeTotal: yearAttendances.filter(\.attended).compactMap(\.praeAmount).reduce(0, +),
             otherExpenseTotal: total(.otherExpense),
             totalIncome: yearEntries.filter { $0.category.isIncome }.map(\.amount).reduce(0, +),
             totalLoggedExpense: yearEntries.filter { !$0.category.isIncome }.map(\.amount).reduce(0, +)
@@ -67,7 +67,7 @@ enum BudgetSummary {
                            calendar: Calendar = ActivityOverview.clubCalendar) -> [PraeEventCost] {
         var totals: [UUID: (event: SportEvent, amount: Double)] = [:]
         for attendance in attendances {
-            guard let amount = attendance.praeAmount,
+            guard attendance.attended, let amount = attendance.praeAmount,
                   isIn(year, attendance.event.startDate, calendar) else { continue }
             let event = attendance.event
             totals[event.id, default: (event, 0)].amount += amount

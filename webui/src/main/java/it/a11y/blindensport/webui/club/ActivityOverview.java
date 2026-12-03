@@ -112,7 +112,7 @@ public final class ActivityOverview {
     /** PRAE amounts of the event's attendances plus its "eventCost" budget entries; null if there are none. */
     static BigDecimal cost(ClubEvent event, List<Attendance> attendances, List<BudgetEntry> budget) {
         List<BigDecimal> amounts = new ArrayList<>();
-        attendances.stream().filter(a -> event.id().equals(a.eventId()) && a.praeAmount() != null)
+        attendances.stream().filter(a -> event.id().equals(a.eventId()) && a.attended() && a.praeAmount() != null)
                 .forEach(a -> amounts.add(a.praeAmount()));
         budget.stream().filter(b -> "eventCost".equals(b.category()) && event.id().equals(b.eventId()))
                 .forEach(b -> amounts.add(b.amount().abs()));

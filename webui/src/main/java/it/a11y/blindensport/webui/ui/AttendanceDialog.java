@@ -66,6 +66,9 @@ class AttendanceDialog extends Dialog {
                     return;
                 }
                 if (save(m, e.getValue(), prae.getValue(), event, store, view)) {
+                    if (!e.getValue()) {
+                        prae.setValue(0); // PRAE only for someone present
+                    }
                     prae.setVisible(m.isHelper() && e.getValue());
                     Announcer.success(name.apply(m) + (e.getValue() ? " anwesend." : " abwesend."));
                 } else {
