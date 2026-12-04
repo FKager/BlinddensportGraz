@@ -48,9 +48,12 @@ struct EventTypePicker: View {
             }
             .onAppear {
                 guard selection.isEmpty else { return }
-                if let name = behavior.defaultTypeName, names.contains(name) {
+                // Only from the form's own kind: preselecting a type of the
+                // other kind would switch the form by itself.
+                let own = CatalogOptions.eventTypeNames(from: types, behavior: behavior)
+                if let name = behavior.defaultTypeName, own.contains(name) {
                     selection = name
-                } else if let first = names.first {
+                } else if let first = own.first {
                     selection = first
                 }
             }

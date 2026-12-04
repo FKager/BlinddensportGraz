@@ -49,6 +49,27 @@ final class InvitationEventTypeDetectorTests: XCTestCase {
         XCTAssertEqual(detect(title: "Training am Montag").behavior, .event)
     }
 
+    func testTournamentWordsInsideOtherWordsDontCount() {
+        // "Liga" in "obligatorisch" is no tournament.
+        XCTAssertEqual(detect(title: "Sommerfest", text: "Anmeldung obligatorisch bis 1. Juni"),
+                       .init(typeName: "", behavior: .event))
+        XCTAssertEqual(detect(title: "Einladung", text: "Ligaspiel und Torballturnier").behavior, .tournament)
+    }
+
+    func testMoreTournamentWordsThanTypeNamesInTheText() {
+        let result = detect(title: "Goalball Grand Prix Graz 2027",
+                            text: "Das Turnier beginnt um 9 Uhr. Turnierleitung: Graz. Am Vortag Schiedsrichter-Kurs.")
+        XCTAssertEqual(result, .init(typeName: "Turnier", behavior: .tournament))
+    }
+
+    func testWithoutTournamentTypesTheTypeNameInTheTextCounts() {
+        // Events tab: only event types are offered.
+        let result = InvitationEventTypeDetector.detect(
+            title: "Vereinsmeisterschaft", text: "Vereinsmeisterschaft, danach Weihnachtsfeier",
+            types: types.filter { $0.behavior == .event })
+        XCTAssertEqual(result, .init(typeName: "Weihnachtsfeier", behavior: .event))
+    }
+
     func testAccentsAndCaseAreIgnored() {
         XCTAssertEqual(detect(title: "OSTM NORDISCH 2027").typeName, "ÖSTM Nordisch")
     }

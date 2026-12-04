@@ -46,6 +46,7 @@ struct AddTournamentView: View {
             baseDraft = draft
             self.onSwitchToEvent = onSwitchToEvent
             _eventType = State(initialValue: draft.eventType)
+            _selectedTeamIDs = State(initialValue: draft.teamIDs)
             datesMissingFromInvitation = !draft.datesFound
             invitationFile = draft.sourceFileData.map { (draft.sourceFileName, $0) }
             _title = State(initialValue: draft.title)
@@ -195,6 +196,9 @@ struct AddTournamentView: View {
         draft.notes = notes
         draft.eventType = eventType
         draft.behavior = .event
+        // A sport the user picked counts as found; the untouched default doesn't.
+        draft.sportFound = baseDraft.sportFound || sport != baseDraft.sport
+        draft.teamIDs = selectedTeamIDs
         return draft
     }
 

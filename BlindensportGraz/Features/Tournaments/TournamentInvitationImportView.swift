@@ -49,7 +49,7 @@ struct TournamentInvitationImportView: View {
             // keeping what was entered.
             if draft.behavior == .event {
                 AddEventView(currentUser: currentUser, draft: draft,
-                             onSwitchToTournament: { self.draft = $0 })
+                             onSwitchToTournament: isShared ? { self.draft = $0 } : nil)
             } else {
                 AddTournamentView(currentUser: currentUser, draft: draft,
                                   onSwitchToEvent: isShared ? { self.draft = $0 } : nil)

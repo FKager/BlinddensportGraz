@@ -37,6 +37,15 @@ nonisolated struct TournamentDraft: Identifiable {
     /// file, changeable in the form (user request 2026-12-04).
     var eventType: String = ""
     var behavior: EventType.Behavior = .tournament
+    /// True when the invitation named a sport; otherwise `sport` is only the
+    /// tournament default and the event form starts without a sport.
+    var sportFound = false
+    /// What was picked in one form, kept when switching to the other kind
+    /// and back: teams (tournament), people and Uhrzeit (event).
+    var teamIDs: Set<UUID> = []
+    var userIDs: Set<UUID> = []
+    var memberIDs: Set<UUID> = []
+    var includesTime = false
 }
 
 nonisolated enum TournamentInvitationError: LocalizedError {
@@ -268,7 +277,10 @@ nonisolated enum TournamentInvitationImporter {
             let content = response.content
             var draft = TournamentDraft()
             if !content.title.isEmpty { draft.title = content.title }
-            if !content.sport.isEmpty { draft.sport = Sport.normalize(content.sport).rawValue }
+            if !content.sport.isEmpty {
+                draft.sport = Sport.normalize(content.sport).rawValue
+                draft.sportFound = true
+            }
             if !content.location.isEmpty { draft.location = content.location }
             draft.street = content.street
             draft.zip = content.zip
@@ -317,6 +329,7 @@ nonisolated enum TournamentInvitationImporter {
             text.range(of: $0, options: [.caseInsensitive, .diacriticInsensitive]) != nil
         }) {
             draft.sport = matchedSport
+            draft.sportFound = true
         }
 
         // Tournament dates: scored by context, not simply earliest/latest —

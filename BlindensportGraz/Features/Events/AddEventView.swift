@@ -45,7 +45,9 @@ struct AddEventView: View {
         guard let draft else { return }
         _title = State(initialValue: draft.title)
         _eventType = State(initialValue: draft.eventType)
-        _sport = State(initialValue: draft.sport)
+        // The draft's sport is only the tournament default unless the
+        // invitation named one; events may have none.
+        _sport = State(initialValue: draft.sportFound ? draft.sport : "")
         _location = State(initialValue: draft.location)
         _street = State(initialValue: draft.street)
         _zip = State(initialValue: draft.zip)
@@ -54,8 +56,10 @@ struct AddEventView: View {
         _startDate = State(initialValue: draft.startDate)
         _endDate = State(initialValue: draft.endDate)
         _notes = State(initialValue: draft.notes)
-        // Invitations give days, not times.
-        _includesTime = State(initialValue: false)
+        // Invitations give days, not times (false unless set before switching).
+        _includesTime = State(initialValue: draft.includesTime)
+        _selectedUserIDs = State(initialValue: draft.userIDs)
+        _selectedMemberIDs = State(initialValue: draft.memberIDs)
     }
 
     var body: some View {
@@ -85,13 +89,22 @@ struct AddEventView: View {
                     StackedField(label: "Ort", text: $city)
                     StackedField(label: "Land", text: $country)
                 }
-                Section(heading: "Zeit") {
+                Section {
                     Toggle("Uhrzeit festlegen", isOn: $includesTime)
                     DatePicker("Start", selection: $startDate,
                                displayedComponents: includesTime ? [.date, .hourAndMinute] : [.date])
                     DatePicker("Ende", selection: $endDate,
                                displayedComponents: includesTime ? [.date, .hourAndMinute] : [.date])
-                 }
+                } header: {
+                    SectionHeading("Zeit")
+                } footer: {
+                    // Same warning as the tournament form.
+                    if baseDraft?.datesFound == false {
+                        Label("In der Einladung wurde kein Datum gefunden. Bitte Start und Ende eintragen.",
+                              systemImage: "exclamationmark.triangle.fill")
+                            .foregroundStyle(Theme.Palette.warning)
+                    }
+                }
                 // Plain Events pick people directly instead of Teams (user
                 // request 2026-09-12) — Training/Tournament keep the
                 // Team-based flow (AddTrainingView/AddTournamentView).
@@ -146,6 +159,10 @@ struct AddEventView: View {
                     var draft = baseDraft ?? TournamentDraft()
                     draft.title = title
                     if !sport.isEmpty { draft.sport = sport }
+                    draft.sportFound = !sport.isEmpty
+                    draft.userIDs = selectedUserIDs
+                    draft.memberIDs = selectedMemberIDs
+                    draft.includesTime = includesTime
                     draft.location = location
                     draft.street = street
                     draft.zip = zip
