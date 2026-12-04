@@ -32,6 +32,20 @@ nonisolated struct TournamentDraft: Identifiable {
     /// Einladung on save (admins only — see AddTournamentView).
     var sourceFileName: String = ""
     var sourceFileData: Data?
+    /// The event type to preselect and whether the form is the tournament
+    /// or the event one; set by `InvitationEventTypeDetector` for a shared
+    /// file, changeable in the form (user request 2026-12-04).
+    var eventType: String = ""
+    var behavior: EventType.Behavior = .tournament
+    /// True when the invitation named a sport; otherwise `sport` is only the
+    /// tournament default and the event form starts without a sport.
+    var sportFound = false
+    /// What was picked in one form, kept when switching to the other kind
+    /// and back: teams (tournament), people and Uhrzeit (event).
+    var teamIDs: Set<UUID> = []
+    var userIDs: Set<UUID> = []
+    var memberIDs: Set<UUID> = []
+    var includesTime = false
 }
 
 nonisolated enum TournamentInvitationError: LocalizedError {
@@ -90,8 +104,13 @@ nonisolated enum TournamentInvitationImporter {
     /// `@concurrent`: PDF/.docx text extraction is synchronous and can be
     /// slow for large files, so it runs off the main actor (the app target
     /// defaults to MainActor isolation).
+    ///
+    /// With `eventTypes` (the club's types), the draft also says whether the
+    /// invitation is for a tournament or another event; without, it stays a
+    /// tournament (the in-app "Turnier aus Einladung" button).
     @concurrent
-    static func draft(fromFileAt url: URL) async throws -> TournamentDraft {
+    static func draft(fromFileAt url: URL,
+                      eventTypes: [(name: String, behavior: EventType.Behavior)]? = nil) async throws -> TournamentDraft {
         let didAccess = url.startAccessingSecurityScopedResource()
         defer { if didAccess { url.stopAccessingSecurityScopedResource() } }
         if let size = try? url.resourceValues(forKeys: [.fileSizeKey]).fileSize, size > maxFileBytes {
@@ -102,6 +121,11 @@ nonisolated enum TournamentInvitationImporter {
             throw TournamentInvitationError.emptyDocument
         }
         var result = await draft(fromText: text)
+        if let eventTypes {
+            let detected = InvitationEventTypeDetector.detect(title: result.title, text: text, types: eventTypes)
+            result.eventType = detected.typeName
+            result.behavior = detected.behavior
+        }
         result.sourceFileName = url.lastPathComponent
         result.sourceFileData = try? Data(contentsOf: url)
         return result
@@ -253,7 +277,10 @@ nonisolated enum TournamentInvitationImporter {
             let content = response.content
             var draft = TournamentDraft()
             if !content.title.isEmpty { draft.title = content.title }
-            if !content.sport.isEmpty { draft.sport = Sport.normalize(content.sport).rawValue }
+            if !content.sport.isEmpty {
+                draft.sport = Sport.normalize(content.sport).rawValue
+                draft.sportFound = true
+            }
             if !content.location.isEmpty { draft.location = content.location }
             draft.street = content.street
             draft.zip = content.zip
@@ -302,6 +329,7 @@ nonisolated enum TournamentInvitationImporter {
             text.range(of: $0, options: [.caseInsensitive, .diacriticInsensitive]) != nil
         }) {
             draft.sport = matchedSport
+            draft.sportFound = true
         }
 
         // Tournament dates: scored by context, not simply earliest/latest —

@@ -18,6 +18,20 @@ enum CatalogOptions {
         return types.filter { $0.isActive && $0.behavior == behavior.rawValue }.sorted(by: ordered).map(\.name)
     }
 
+    /// The club's active event types with their behaviour (the built-in
+    /// list until the first sync).
+    static func eventTypes(from types: [EventType]) -> [(name: String, behavior: EventType.Behavior)] {
+        guard !types.isEmpty else { return EventType.defaults }
+        return types.filter(\.isActive).sorted(by: ordered).compactMap { type in
+            EventType.Behavior(rawValue: type.behavior).map { (type.name, $0) }
+        }
+    }
+
+    /// How events of the named type behave; nil for an unknown name.
+    static func behavior(ofType name: String, in types: [EventType]) -> EventType.Behavior? {
+        eventTypes(from: types).first { $0.name == name }?.behavior
+    }
+
     /// `names` plus `current` when it's set but missing from them.
     static func including(_ current: String, in names: [String]) -> [String] {
         let trimmed = current.trimmingCharacters(in: .whitespaces)

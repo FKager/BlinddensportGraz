@@ -11,6 +11,7 @@ struct EventsListView: View {
     @Query(filter: #Predicate<SportEvent> { $0.kind == "event" }, sort: \SportEvent.startDate)
     private var events: [SportEvent]
     @State private var showAdd = false
+    @State private var showImportInvitation = false
 
     var canManageEvents: Bool { EventListAccess.canManage(currentUser) }
 
@@ -37,13 +38,26 @@ struct EventsListView: View {
         .toolbar {
             if canManageEvents {
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button { showAdd = true } label: { Image(systemName: "plus") }
-                        .accessibilityLabel("Neues Event")
+                    // Same menu as the Turniere tab (user request 2026-12-04).
+                    Menu {
+                        Button { showAdd = true } label: {
+                            Label("Neues Event", systemImage: "plus")
+                        }
+                        Button { showImportInvitation = true } label: {
+                            Label("Event aus Einladung erstellen", systemImage: "doc.text.magnifyingglass")
+                        }
+                    } label: {
+                        Image(systemName: "plus")
+                    }
+                    .accessibilityLabel("Event hinzufügen")
                 }
             }
         }
         .sheet(isPresented: $showAdd) {
             AddEventView(currentUser: currentUser)
+        }
+        .sheet(isPresented: $showImportInvitation) {
+            TournamentInvitationImportView(currentUser: currentUser, kind: .event)
         }
     }
 

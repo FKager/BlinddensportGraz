@@ -43,6 +43,7 @@ final class FormsAccessibilityAuditUITests: XCTestCase {
 
     func testNewEvent() throws {
         app.tabBars.buttons["Events"].tap()
+        app.buttons["Event hinzufügen"].firstMatch.tap()
         app.buttons["Neues Event"].firstMatch.tap()
         try auditForm(titled: "Neues Event")
     }

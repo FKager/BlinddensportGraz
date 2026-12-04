@@ -137,7 +137,7 @@ final class ShareViewController: UIViewController {
     /// Fallback when the app couldn't be opened directly: the file is safely
     /// in the inbox, so just tell the user to open the app themselves.
     private func showOpenAppHint() {
-        showMessage("Die Datei wurde übergeben. Öffne jetzt Blindensport Graz – das Turnier wird dort vorbereitet.")
+        showMessage("Die Datei wurde übergeben. Öffne jetzt Blindensport Graz – die Veranstaltung wird dort vorbereitet.")
     }
 
     private func finish(errorMessage: String) {

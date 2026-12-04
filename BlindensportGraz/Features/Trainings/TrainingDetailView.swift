@@ -8,8 +8,6 @@ struct TrainingDetailView: View {
      let currentUser: User?
      @Environment(\.modelContext) private var modelContext
      @Query private var allTeams: [Team]
-     @State private var showMemberList = false
-     @State private var showRollCall = false
      @State private var showAddNewMember = false
      // Detail screens open read-only. Only an admin or the root account gets
      // the "Bearbeiten" toolbar toggle that flips this true and unlocks the
@@ -20,10 +18,6 @@ struct TrainingDetailView: View {
      // export in this app (see CalendarEventExport's doc comment for why
      // .ics+ShareLink was chosen over EKEventStore).
      @State private var icsFile: Result<URL, any Error>?
-
-    var isAdmin: Bool {
-        (currentUser?.can(.clubManage) ?? false)
-    }
 
     // Who may leave read-only mode: admins and the club's root account.
     var canEdit: Bool {
@@ -169,28 +163,11 @@ struct TrainingDetailView: View {
             }
         }
         .navigationTitle(training.title)
-        .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             if canEdit {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button(isEditing ? "Fertig" : "Bearbeiten") {
                         if isEditing { finishEditing() } else { isEditing = true }
-                    }
-                }
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button {
-                        showRollCall = true
-                    } label: {
-                        Label("Anwesenheit", systemImage: "checklist")
-                    }
-                }
-            }
-            if isAdmin {
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button {
-                        showMemberList = true
-                    } label: {
-                        Label("Mitgliederliste", systemImage: "list.bullet.clipboard")
                     }
                 }
             }
@@ -203,22 +180,8 @@ struct TrainingDetailView: View {
                 try CalendarEventExport.icsFile(for: CalendarEventExport.fields(for: training))
             }
         }
-        .sheet(isPresented: $showRollCall) {
-            AttendanceRollCallView(event: training)
-        }
         .sheet(isPresented: $showAddNewMember) {
             AddNewEventMemberView(event: training, praeMax: 90)
-        }
-        .sheet(isPresented: $showMemberList) {
-            // No exportContext (unlike TournamentDetailView) — the
-            // TeilnehmerInnenliste export is Sport-Austria tournament
-            // paperwork; trainings already have their own equivalent, the
-            // Trainingsfrequenzliste (via TrainingsListView's "Berichte"
-            // menu), so this view is roster-only for trainings.
-            MemberListView(
-                itemName: training.title,
-                teams: training.teams
-            )
         }
         .onDisappear {
             TrainingService.save(training, modelContext: modelContext)
