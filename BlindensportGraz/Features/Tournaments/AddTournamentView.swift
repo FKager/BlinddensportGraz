@@ -7,6 +7,7 @@ struct AddTournamentView: View {
       @Environment(\.modelContext) private var modelContext
        @Environment(\.dismiss) private var dismiss
        @Query private var allTeams: [Team]
+       @Query private var eventTypes: [EventType]
 
         @State private var title: String
         @State private var sport: String
@@ -26,14 +27,25 @@ struct AddTournamentView: View {
         private let datesMissingFromInvitation: Bool
         /// The imported invitation file, attached to the tournament on save.
         private let invitationFile: (name: String, data: Data)?
+        /// The draft this form started from; handed on, with the edited
+        /// fields, when the user switches to a type that isn't a tournament.
+        private let baseDraft: TournamentDraft
+        /// Set for a form opened from a shared invitation: the type picker
+        /// then also offers the other event types, and picking one of them
+        /// calls this to switch to the event form (user request 2026-12-04).
+        private let onSwitchToEvent: ((TournamentDraft) -> Void)?
 
         // `draft` prefills every field from an uploaded invitation (see
         // TournamentInvitationImportView below) — still a completely normal
         // Add form otherwise, nothing here is saved until "Speichern".
 
-        init(currentUser: User?, draft: TournamentDraft? = nil) {
+        init(currentUser: User?, draft: TournamentDraft? = nil,
+             onSwitchToEvent: ((TournamentDraft) -> Void)? = nil) {
             self.currentUser = currentUser
             let draft = draft ?? TournamentDraft()
+            baseDraft = draft
+            self.onSwitchToEvent = onSwitchToEvent
+            _eventType = State(initialValue: draft.eventType)
             datesMissingFromInvitation = !draft.datesFound
             invitationFile = draft.sourceFileData.map { (draft.sourceFileName, $0) }
             _title = State(initialValue: draft.title)
@@ -84,7 +96,8 @@ struct AddTournamentView: View {
                 }
                 Section(heading: "Turnier") {
                     StackedField(label: "Name", text: $title)
-                    EventTypePicker(selection: $eventType, behavior: .tournament)
+                    EventTypePicker(selection: $eventType,
+                                    behaviors: onSwitchToEvent == nil ? [.tournament] : [.tournament, .event])
                     SportPicker(selection: $sport)
                     StackedField(label: "Veranstaltungsort", text: $location)
                      }
@@ -158,7 +171,31 @@ struct AddTournamentView: View {
             } message: {
                 Text("Es gibt bereits eine Veranstaltung mit diesem Titel, dieser Sportart und diesem Zeitpunkt.")
             }
+            .onChange(of: eventType) { _, newType in
+                guard let onSwitchToEvent,
+                      CatalogOptions.behavior(ofType: newType, in: eventTypes) == .event else { return }
+                onSwitchToEvent(currentDraft(eventType: newType))
+            }
         }
+    }
+
+    /// The form's fields as a draft, for the event form.
+    private func currentDraft(eventType: String) -> TournamentDraft {
+        var draft = baseDraft
+        draft.title = title
+        draft.sport = sport
+        draft.location = location
+        draft.street = street
+        draft.zip = zip
+        draft.city = city
+        draft.country = country
+        draft.startDate = startDate
+        draft.endDate = endDate
+        draft.maxTeams = maxTeams
+        draft.notes = notes
+        draft.eventType = eventType
+        draft.behavior = .event
+        return draft
     }
 
     /// Speichern is never greyed out: it says what's missing instead.

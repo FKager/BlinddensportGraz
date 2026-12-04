@@ -26,25 +26,46 @@ struct TournamentInvitationImportView: View {
     // shared App Group container once this view is done with it (one-shot
     // hand-off, not a durable inbox — see ShareExtensionBridge.cleanup).
     var sharedFileURL: URL? = nil
+    /// What the in-app button creates: "Turnier aus Einladung" on the
+    /// Turniere tab, "Event aus Einladung" on the Events tab (user request
+    /// 2026-12-04). A shared file ignores it and detects the kind instead.
+    var kind: EventType.Behavior = .tournament
     @Environment(\.dismiss) private var dismiss
     @State private var showFileImporter = false
     @State private var isProcessing = false
     @State private var draft: TournamentDraft?
     @State private var errorMessage: String?
     @State private var didStartSharedImport = false
+    @Query private var eventTypes: [EventType]
+
+    /// A shared file may be for any event (user request 2026-12-04); the
+    /// in-app button on the Turniere tab is for tournaments.
+    private var isShared: Bool { sharedFileURL != nil }
 
     var body: some View {
         if let draft {
-            AddTournamentView(currentUser: currentUser, draft: draft)
+            // A shared invitation opens the form for its detected kind;
+            // picking a type of the other kind there swaps the form,
+            // keeping what was entered.
+            if draft.behavior == .event {
+                AddEventView(currentUser: currentUser, draft: draft,
+                             onSwitchToTournament: { self.draft = $0 })
+            } else {
+                AddTournamentView(currentUser: currentUser, draft: draft,
+                                  onSwitchToEvent: isShared ? { self.draft = $0 } : nil)
+            }
         } else {
             NavigationStack {
                 VStack(spacing: Theme.Spacing.xl) {
                     Spacer()
                     HeroIcon(systemName: "doc.text.magnifyingglass", size: 48,
                              style: AnyShapeStyle(Theme.Palette.info))
-                    Text("Turnier aus Einladung erstellen")
+                    Text(isShared ? "Veranstaltung aus Einladung erstellen"
+                         : kind == .event ? "Event aus Einladung erstellen" : "Turnier aus Einladung erstellen")
                         .font(.title3.bold())
-                    Text("Wähle eine Einladung als Text-, Word- (.doc, .docx) oder PDF-Datei. Titel, Sportart, Ort und Zeitraum werden automatisch ausgefüllt und können danach noch angepasst werden.")
+                    Text(isShared
+                         ? "Art der Veranstaltung, Titel, Sportart, Ort und Zeitraum werden automatisch erkannt und können danach noch angepasst werden."
+                         : "Wähle eine Einladung als Text-, Word- (.doc, .docx) oder PDF-Datei. Titel, Sportart, Ort und Zeitraum werden automatisch ausgefüllt und können danach noch angepasst werden.")
                         .font(.subheadline)
                         .foregroundStyle(Theme.Palette.secondary)
                         .multilineTextAlignment(.center)
@@ -104,7 +125,15 @@ struct TournamentInvitationImportView: View {
         isProcessing = true
         Task {
             do {
-                let extracted = try await TournamentInvitationImporter.draft(fromFileAt: url)
+                let allTypes = CatalogOptions.eventTypes(from: eventTypes)
+                let isSharedFile = url == sharedFileURL
+                // From the Events tab: an event, with the best-fitting event type.
+                let types = isSharedFile ? allTypes : kind == .event ? allTypes.filter { $0.behavior == .event } : nil
+                var extracted = try await TournamentInvitationImporter.draft(fromFileAt: url, eventTypes: types)
+                if !isSharedFile, kind == .event, extracted.behavior != .event {
+                    extracted.behavior = .event
+                    extracted.eventType = ""
+                }
                 if url == sharedFileURL { ShareExtensionBridge.cleanup(url) }
                 isProcessing = false
                 draft = extracted

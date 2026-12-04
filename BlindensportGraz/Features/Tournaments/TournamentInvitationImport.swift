@@ -32,6 +32,11 @@ nonisolated struct TournamentDraft: Identifiable {
     /// Einladung on save (admins only — see AddTournamentView).
     var sourceFileName: String = ""
     var sourceFileData: Data?
+    /// The event type to preselect and whether the form is the tournament
+    /// or the event one; set by `InvitationEventTypeDetector` for a shared
+    /// file, changeable in the form (user request 2026-12-04).
+    var eventType: String = ""
+    var behavior: EventType.Behavior = .tournament
 }
 
 nonisolated enum TournamentInvitationError: LocalizedError {
@@ -90,8 +95,13 @@ nonisolated enum TournamentInvitationImporter {
     /// `@concurrent`: PDF/.docx text extraction is synchronous and can be
     /// slow for large files, so it runs off the main actor (the app target
     /// defaults to MainActor isolation).
+    ///
+    /// With `eventTypes` (the club's types), the draft also says whether the
+    /// invitation is for a tournament or another event; without, it stays a
+    /// tournament (the in-app "Turnier aus Einladung" button).
     @concurrent
-    static func draft(fromFileAt url: URL) async throws -> TournamentDraft {
+    static func draft(fromFileAt url: URL,
+                      eventTypes: [(name: String, behavior: EventType.Behavior)]? = nil) async throws -> TournamentDraft {
         let didAccess = url.startAccessingSecurityScopedResource()
         defer { if didAccess { url.stopAccessingSecurityScopedResource() } }
         if let size = try? url.resourceValues(forKeys: [.fileSizeKey]).fileSize, size > maxFileBytes {
@@ -102,6 +112,11 @@ nonisolated enum TournamentInvitationImporter {
             throw TournamentInvitationError.emptyDocument
         }
         var result = await draft(fromText: text)
+        if let eventTypes {
+            let detected = InvitationEventTypeDetector.detect(title: result.title, text: text, types: eventTypes)
+            result.eventType = detected.typeName
+            result.behavior = detected.behavior
+        }
         result.sourceFileName = url.lastPathComponent
         result.sourceFileData = try? Data(contentsOf: url)
         return result

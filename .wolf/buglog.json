@@ -11287,6 +11287,39 @@
       "related_bugs": [],
       "occurrences": 1,
       "last_seen": "2026-12-03T07:00:00+01:00"
+    },
+    {
+      "id": "bug-670",
+      "timestamp": "2026-12-04",
+      "error_message": "a11y audit: Text clipped 'Blindenfußballtraining' (nav bar title) in testTrainingDetail/testEditTraining",
+      "file": "BlindensportGraz/Features/Trainings/TrainingDetailView.swift",
+      "root_cause": "After removing the Anwesenheit/Mitgliederliste toolbar buttons the inline navigation title got room to appear in the bar and was flagged as clippable at larger Dynamic Type",
+      "fix": "Dropped .navigationBarTitleDisplayMode(.inline) so the title uses the default large style, like TournamentDetailView; full audit passes light+dark",
+      "tags": [
+        "a11y",
+        "dynamic-type",
+        "navigation-title",
+        "ios"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-12-04"
+    },
+    {
+      "id": "bug-671",
+      "timestamp": "2026-12-04T18:24:27.346Z",
+      "error_message": "Significant refactor of ",
+      "file": "BlindensportGraz/Features/Tournaments/InvitationEventTypeDetector.swift",
+      "root_cause": "8 lines replaced/restructured",
+      "fix": "Rewrote 9→5 lines (8 removed)",
+      "tags": [
+        "auto-detected",
+        "refactor",
+        "swift"
+      ],
+      "related_bugs": [],
+      "occurrences": 1,
+      "last_seen": "2026-12-04T18:24:27.346Z"
     }
   ]
 }

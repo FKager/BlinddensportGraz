@@ -7,6 +7,7 @@ struct AddEventView: View {
         @Environment(\.dismiss) private var dismiss
         @Query(sort: [SortDescriptor(\User.lastName), SortDescriptor(\User.firstName)]) private var allUsers: [User]
         @Query(sort: [SortDescriptor(\Member.lastName), SortDescriptor(\Member.firstName)]) private var allMembers: [Member]
+        @Query private var eventTypes: [EventType]
 
        @State private var title = ""
        @State private var eventType = ""
@@ -29,13 +30,48 @@ struct AddEventView: View {
     /// What's missing before saving; shown above the buttons and read out.
     @State private var formMessage: String?
 
+    /// Set when the form was opened from a shared invitation (see
+    /// TournamentInvitationImportView): the draft it started from, and how
+    /// to switch to the tournament form when a tournament type is picked
+    /// (user request 2026-12-04).
+    private let baseDraft: TournamentDraft?
+    private let onSwitchToTournament: ((TournamentDraft) -> Void)?
+
+    init(currentUser: User?, draft: TournamentDraft? = nil,
+         onSwitchToTournament: ((TournamentDraft) -> Void)? = nil) {
+        self.currentUser = currentUser
+        baseDraft = draft
+        self.onSwitchToTournament = onSwitchToTournament
+        guard let draft else { return }
+        _title = State(initialValue: draft.title)
+        _eventType = State(initialValue: draft.eventType)
+        _sport = State(initialValue: draft.sport)
+        _location = State(initialValue: draft.location)
+        _street = State(initialValue: draft.street)
+        _zip = State(initialValue: draft.zip)
+        _city = State(initialValue: draft.city)
+        _country = State(initialValue: draft.country)
+        _startDate = State(initialValue: draft.startDate)
+        _endDate = State(initialValue: draft.endDate)
+        _notes = State(initialValue: draft.notes)
+        // Invitations give days, not times.
+        _includesTime = State(initialValue: false)
+    }
+
     var body: some View {
         NavigationStack {
             Form {
                 FormTitleHeader(title: "Neues Event")
+                if let baseDraft, baseDraft.sourceFileData != nil {
+                    Section {
+                        Label("Die Einladung „\(baseDraft.sourceFileName)“ wird nur bei Turnieren als Dokument gespeichert.",
+                              systemImage: "info.circle")
+                    }
+                }
                 Section(heading: "Event") {
                     StackedField(label: "Titel", text: $title)
-                    EventTypePicker(selection: $eventType, behavior: .event)
+                    EventTypePicker(selection: $eventType,
+                                    behaviors: onSwitchToTournament == nil ? [.event] : [.event, .tournament])
                     SportPicker(selection: $sport, allowsNone: true)
                     // Relabeled from "Ort" to "Veranstaltungsort" (matches
                     // TournamentsViews' existing wording) so it doesn't
@@ -103,6 +139,24 @@ struct AddEventView: View {
                     Button("OK", role: .cancel) {}
                 } message: {
                     Text("Es gibt bereits eine Veranstaltung mit diesem Titel, dieser Sportart und diesem Zeitpunkt.")
+                }
+                .onChange(of: eventType) { _, newType in
+                    guard let onSwitchToTournament,
+                          CatalogOptions.behavior(ofType: newType, in: eventTypes) == .tournament else { return }
+                    var draft = baseDraft ?? TournamentDraft()
+                    draft.title = title
+                    if !sport.isEmpty { draft.sport = sport }
+                    draft.location = location
+                    draft.street = street
+                    draft.zip = zip
+                    draft.city = city
+                    draft.country = country
+                    draft.startDate = startDate
+                    draft.endDate = endDate
+                    draft.notes = notes
+                    draft.eventType = newType
+                    draft.behavior = .tournament
+                    onSwitchToTournament(draft)
                 }
            }
         }
