@@ -1,6 +1,7 @@
 package it.a11y.blindensport.webui.supabase;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import com.github.tomakehurst.wiremock.WireMockServer;
 import com.github.tomakehurst.wiremock.core.WireMockConfiguration;
 import org.junit.jupiter.api.AfterEach;
@@ -34,7 +35,7 @@ class PostgrestPagingTest {
     void start() {
         server = new WireMockServer(WireMockConfiguration.options().dynamicPort());
         server.start();
-        db = new Postgrest(new SupabaseHttp("http://localhost:" + server.port(), new ObjectMapper()), "anon", () -> "token");
+        db = new Postgrest(new SupabaseHttp("http://localhost:" + server.port(), new JsonMapper()), "anon", () -> "token");
     }
 
     @AfterEach

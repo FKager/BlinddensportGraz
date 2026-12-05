@@ -1,6 +1,7 @@
 package it.a11y.blindensport.webui.accounts;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import com.github.tomakehurst.wiremock.WireMockServer;
 import it.a11y.blindensport.webui.members.MemberPrivate;
 import it.a11y.blindensport.webui.members.MemberRecord;
@@ -42,7 +43,7 @@ class AccountServiceTest {
     void setUp() {
         mock = new WireMockServer(options().dynamicPort());
         mock.start();
-        service = new AccountService(new Postgrest(new SupabaseHttp(mock.baseUrl(), new ObjectMapper()), "anon", () -> "t"));
+        service = new AccountService(new Postgrest(new SupabaseHttp(mock.baseUrl(), new JsonMapper()), "anon", () -> "t"));
     }
 
     @AfterEach

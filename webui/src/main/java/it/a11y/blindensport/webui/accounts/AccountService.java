@@ -1,6 +1,6 @@
 package it.a11y.blindensport.webui.accounts;
 
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 import it.a11y.blindensport.webui.members.Dates;
 import it.a11y.blindensport.webui.members.MemberRecord;
 import it.a11y.blindensport.webui.members.MemberStore;
@@ -64,24 +64,24 @@ public final class AccountService {
     /** All accounts with an e-mail, sorted by name. {@code withBlocked} needs roles.assign. */
     public List<Account> all(boolean withBlocked) {
         Map<String, String> roles = new HashMap<>();
-        db.select("user_roles", "user_id,role").forEach(r -> roles.put(r.path("user_id").asText(), r.path("role").asText()));
+        db.select("user_roles", "user_id,role").forEach(r -> roles.put(r.path("user_id").asString(), r.path("role").asString()));
         Map<String, Approval> approvals = new HashMap<>();
         db.select("account_approvals", "user_id,member_id,approved_at").forEach(r -> approvals.put(
-                r.path("user_id").asText(),
-                new Approval(r.path("member_id").asText().toUpperCase(Locale.ROOT),
-                        Dates.parseTimestamp(r.path("approved_at").asText(null)).orElse(null))));
+                r.path("user_id").asString(),
+                new Approval(r.path("member_id").asString().toUpperCase(Locale.ROOT),
+                        Dates.parseTimestamp(r.path("approved_at").asString(null)).orElse(null))));
         Set<String> blocked = new HashSet<>();
         if (withBlocked) {
-            db.rpc("blocked_accounts", Map.of()).forEach(r -> blocked.add(r.path("user_id").asText()));
+            db.rpc("blocked_accounts", Map.of()).forEach(r -> blocked.add(r.path("user_id").asString()));
         }
         return java.util.stream.StreamSupport.stream(
                         db.select("profiles", "id,email,first_name,last_name,created_at").spliterator(), false)
-                .filter(p -> !p.path("email").asText("").isBlank())
+                .filter(p -> !p.path("email").asString("").isBlank())
                 .map(p -> {
-                    String id = p.path("id").asText();
-                    return new Account(UUID.fromString(id), p.path("email").asText(), p.path("first_name").asText(""),
-                            p.path("last_name").asText(""),
-                            Dates.parseTimestamp(p.path("created_at").asText(null)).orElse(null),
+                    String id = p.path("id").asString();
+                    return new Account(UUID.fromString(id), p.path("email").asString(), p.path("first_name").asString(""),
+                            p.path("last_name").asString(""),
+                            Dates.parseTimestamp(p.path("created_at").asString(null)).orElse(null),
                             roles.get(id), approvals.get(id), blocked.contains(id));
                 })
                 .sorted(Comparator.comparing((Account a) -> a.lastName().toLowerCase(Locale.ROOT))
@@ -126,7 +126,7 @@ public final class AccountService {
         Map<String, Object> params = new LinkedHashMap<>();
         params.put("target", account.toString());
         params.put("p_member_id", memberId == null ? null : MemberStore.key(memberId).orElse(null));
-        return db.rpc("create_activation_code", params).asText();
+        return db.rpc("create_activation_code", params).asString();
     }
 
     /** {@code role} null removes the role (account becomes pending). */
@@ -156,7 +156,7 @@ public final class AccountService {
                         Postgrest.limit(limit))
                         .spliterator(), false)
                 .map(r -> new RoleChange(uuid(r, "user_id"), text(r, "old_role"), text(r, "new_role"),
-                        uuid(r, "changed_by"), Dates.parseTimestamp(r.path("changed_at").asText(null)).orElse(null)))
+                        uuid(r, "changed_by"), Dates.parseTimestamp(r.path("changed_at").asString(null)).orElse(null)))
                 .toList();
     }
 
@@ -166,17 +166,17 @@ public final class AccountService {
                         "action,target,target_email,target_name,actor,at", order("at.desc"),
                         Postgrest.limit(limit))
                         .spliterator(), false)
-                .map(r -> new AdminAction(r.path("action").asText(), uuid(r, "target"), r.path("target_email").asText(""),
-                        r.path("target_name").asText(""), uuid(r, "actor"),
-                        Dates.parseTimestamp(r.path("at").asText(null)).orElse(null)))
+                .map(r -> new AdminAction(r.path("action").asString(), uuid(r, "target"), r.path("target_email").asString(""),
+                        r.path("target_name").asString(""), uuid(r, "actor"),
+                        Dates.parseTimestamp(r.path("at").asString(null)).orElse(null)))
                 .toList();
     }
 
     private static UUID uuid(JsonNode row, String key) {
-        return row.hasNonNull(key) ? UUID.fromString(row.get(key).asText()) : null;
+        return row.hasNonNull(key) ? UUID.fromString(row.get(key).asString()) : null;
     }
 
     private static String text(JsonNode row, String key) {
-        return row.hasNonNull(key) ? row.get(key).asText() : null;
+        return row.hasNonNull(key) ? row.get(key).asString() : null;
     }
 }

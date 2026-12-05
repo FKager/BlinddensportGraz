@@ -1,6 +1,6 @@
 package it.a11y.blindensport.webui.auth;
 
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 import it.a11y.blindensport.webui.supabase.Postgrest;
 
 import java.util.Collections;
@@ -38,10 +38,10 @@ public record Access(String role, Set<String> permissions, boolean blocked) {
         if (roles.isEmpty() || !roles.get(0).hasNonNull("role")) {
             return NONE;
         }
-        String role = roles.get(0).get("role").asText();
+        String role = roles.get(0).get("role").asString();
         Set<String> permissions = new HashSet<>();
         db.select("role_permissions", "permission", eq("role", role))
-                .forEach(row -> permissions.add(row.path("permission").asText()));
+                .forEach(row -> permissions.add(row.path("permission").asString()));
         return new Access(role, Set.copyOf(permissions));
     }
 }

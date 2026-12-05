@@ -1,6 +1,6 @@
 package it.a11y.blindensport.webui.club;
 
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 import it.a11y.blindensport.webui.members.Dates;
 import it.a11y.blindensport.webui.supabase.Postgrest;
 
@@ -48,7 +48,7 @@ public final class ClubFunctions {
     public Map<String, String> holders() {
         Map<String, String> holders = new HashMap<>();
         db.select("club_functions", "function_key,member_id").forEach(r ->
-                holders.put(r.path("function_key").asText(), r.path("member_id").asText().toLowerCase(Locale.ROOT)));
+                holders.put(r.path("function_key").asString(), r.path("member_id").asString().toLowerCase(Locale.ROOT)));
         return holders;
     }
 
@@ -64,13 +64,13 @@ public final class ClubFunctions {
         List<LogEntry> entries = new ArrayList<>();
         db.select("club_function_log", "function_key,old_name,new_name,changed_by,changed_at",
                 order("changed_at.desc"), limit(rows)).forEach(r -> entries.add(new LogEntry(
-                r.path("function_key").asText(), text(r, "old_name"), text(r, "new_name"),
-                r.hasNonNull("changed_by") ? UUID.fromString(r.get("changed_by").asText()) : null,
-                Dates.parseTimestamp(r.path("changed_at").asText(null)).orElse(null))));
+                r.path("function_key").asString(), text(r, "old_name"), text(r, "new_name"),
+                r.hasNonNull("changed_by") ? UUID.fromString(r.get("changed_by").asString()) : null,
+                Dates.parseTimestamp(r.path("changed_at").asString(null)).orElse(null))));
         return entries;
     }
 
     private static String text(JsonNode r, String key) {
-        return r.hasNonNull(key) ? r.get(key).asText() : "";
+        return r.hasNonNull(key) ? r.get(key).asString() : "";
     }
 }

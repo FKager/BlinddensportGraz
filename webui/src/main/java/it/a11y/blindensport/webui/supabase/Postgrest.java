@@ -1,7 +1,7 @@
 package it.a11y.blindensport.webui.supabase;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.node.ArrayNode;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.node.ArrayNode;
 
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -104,7 +104,7 @@ public final class Postgrest {
                 if (page.size() < PAGE_SIZE) {
                     return all;
                 }
-                last = page.get(page.size() - 1).path(key).asText();
+                last = page.get(page.size() - 1).path(key).asString();
             }
         }
         String orderBy = withTieBreak(order.map(Param::value).orElse(""), keyColumns);
@@ -119,7 +119,7 @@ public final class Postgrest {
                 // A row without its key (a view, a test double) is never taken for a duplicate.
                 boolean keyed = keyColumns.stream().allMatch(row::hasNonNull);
                 StringBuilder id = new StringBuilder();
-                keyColumns.forEach(c -> id.append(row.path(c).asText()).append('|'));
+                keyColumns.forEach(c -> id.append(row.path(c).asString()).append('|'));
                 if (!keyed || seen.add(id.toString())) {
                     all.add(row);
                 }

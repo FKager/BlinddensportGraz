@@ -1,7 +1,8 @@
 package it.a11y.blindensport.webui.reports;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import it.a11y.blindensport.webui.club.ClubModels.Attendance;
 import it.a11y.blindensport.webui.club.ClubModels.ClubEvent;
 import it.a11y.blindensport.webui.club.ClubModels.Membership;
@@ -41,30 +42,30 @@ class TeilnehmerlisteFixtureTest {
 
     private static List<List<String>> rows(JsonNode expected) {
         List<List<String>> result = new ArrayList<>();
-        expected.forEach(r -> result.add(List.of(r.get(0).asText(), r.get(1).asText())));
+        expected.forEach(r -> result.add(List.of(r.get(0).asString(), r.get(1).asString())));
         return result;
     }
 
     @TestFactory
     Stream<DynamicTest> scenarios() throws IOException {
-        JsonNode fixture = new ObjectMapper().readTree(Files.readString(FIXTURE));
+        JsonNode fixture = new JsonMapper().readTree(Files.readString(FIXTURE));
         Map<String, MemberRecord> members = new HashMap<>();
-        fixture.path("people").forEach(p -> members.put(p.path("id").asText(), new MemberRecord(p.path("id").asText(),
-                p.path("first").asText(), p.path("last").asText(), "", "", p.path("city").asText(""), "", "", "", "",
-                null, "", p.path("gender").asText(""), "", "", "", true, null)));
+        fixture.path("people").forEach(p -> members.put(p.path("id").asString(), new MemberRecord(p.path("id").asString(),
+                p.path("first").asString(), p.path("last").asString(), "", "", p.path("city").asString(""), "", "", "", "",
+                null, "", p.path("gender").asString(""), "", "", "", true, null)));
         List<Membership> memberships = new ArrayList<>();
-        fixture.path("memberships").forEach(m -> memberships.add(new Membership(m.path("id").asText(),
-                m.path("team").asText(), m.path("person").asText(), null, m.path("role").asText(), null)));
+        fixture.path("memberships").forEach(m -> memberships.add(new Membership(m.path("id").asString(),
+                m.path("team").asString(), m.path("person").asString(), null, m.path("role").asString(), null)));
 
         List<DynamicTest> tests = new ArrayList<>();
         for (JsonNode s : fixture.path("scenarios")) {
-            tests.add(DynamicTest.dynamicTest(s.path("name").asText(), () -> {
+            tests.add(DynamicTest.dynamicTest(s.path("name").asString(), () -> {
                 ClubEvent tournament = new ClubEvent("t", "tournament", "Turnier", "Torball", "Halle", "", "", "Graz",
                         "", at(s.path("start")), at(s.path("end")), "", "planned", null, null, null,
                         List.of("damen", "herren"), "");
                 List<Attendance> attendances = new ArrayList<>();
-                s.path("attendances").forEach(a -> attendances.add(new Attendance(a.path("id").asText(), "t",
-                        a.path("membership").asText(), a.path("attended").asBoolean(), null)));
+                s.path("attendances").forEach(a -> attendances.add(new Attendance(a.path("id").asString(), "t",
+                        a.path("membership").asString(), a.path("attended").asBoolean(), null)));
 
                 Teilnehmerliste.Pair pair = Teilnehmerliste.forTournament(tournament, attendances, memberships, members,
                         Map.of());

@@ -1,6 +1,6 @@
 package it.a11y.blindensport.webui.calendar;
 
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 import it.a11y.blindensport.webui.members.Dates;
 import it.a11y.blindensport.webui.supabase.Postgrest;
 import it.a11y.blindensport.webui.supabase.Supabase;
@@ -47,26 +47,26 @@ public class CalendarFeedResource {
             // Same 404 as an unknown path — doesn't hint whether a token existed.
             throw new NotFoundException();
         }
-        String userId = profiles.get(0).path("id").asText();
+        String userId = profiles.get(0).path("id").asString();
         // Blocking already replaces the token; this covers a block set
         // outside the app (dashboard, service role).
         JsonNode unblocked = db.rpc("unblocked_user_ids", Map.of("ids", List.of(userId)));
         boolean isUnblocked = false;
         for (JsonNode id : unblocked) {
-            isUnblocked |= id.asText().equalsIgnoreCase(userId);
+            isUnblocked |= id.asString().equalsIgnoreCase(userId);
         }
         if (!isUnblocked) {
             throw new NotFoundException();
         }
         var roles = db.select("user_roles", "role", eq("user_id", userId));
-        String storedRole = roles.isEmpty() ? "member" : roles.get(0).path("role").asText("member");
+        String storedRole = roles.isEmpty() ? "member" : roles.get(0).path("role").asString("member");
         // CalendarFeed knows member/coach/admin; root sees everything too.
         String role = "root".equals(storedRole) ? "admin" : storedRole;
         Set<String> userTeamIds = new HashSet<>();
         if (!"admin".equals(role)) {
             db.select("team_memberships", "team_id", eq("user_id", userId)).forEach(row -> {
                 if (row.hasNonNull("team_id")) {
-                    userTeamIds.add(row.get("team_id").asText().toLowerCase(Locale.ROOT));
+                    userTeamIds.add(row.get("team_id").asString().toLowerCase(Locale.ROOT));
                 }
             });
         }
@@ -74,17 +74,17 @@ public class CalendarFeedResource {
         List<CalendarFeed.EventFields> events = new ArrayList<>();
         for (JsonNode row : db.select("events", "id,title,location,start_date,end_date,team_ids",
                 Postgrest.in("kind", List.of("training", "tournament")))) {
-            var start = Dates.parseTimestamp(row.path("start_date").asText(null));
-            var end = Dates.parseTimestamp(row.path("end_date").asText(null));
+            var start = Dates.parseTimestamp(row.path("start_date").asString(null));
+            var end = Dates.parseTimestamp(row.path("end_date").asString(null));
             if (!row.hasNonNull("id") || !row.hasNonNull("title") || start.isEmpty() || end.isEmpty()) {
                 continue;
             }
             List<String> teamIds = new ArrayList<>();
-            row.path("team_ids").forEach(t -> teamIds.add(t.asText().toLowerCase(Locale.ROOT)));
+            row.path("team_ids").forEach(t -> teamIds.add(t.asString().toLowerCase(Locale.ROOT)));
             // UIDs stay the uppercase ids the CloudKit-era feed used, so
             // subscribed calendars keep their entries.
-            events.add(new CalendarFeed.EventFields(row.get("id").asText().toUpperCase(Locale.ROOT),
-                    row.get("title").asText(), row.path("location").asText(""), start.get(), end.get(), teamIds));
+            events.add(new CalendarFeed.EventFields(row.get("id").asString().toUpperCase(Locale.ROOT),
+                    row.get("title").asString(), row.path("location").asString(""), start.get(), end.get(), teamIds));
         }
 
         String ics = CalendarFeed.render(CalendarFeed.visibleEvents(events, role, userTeamIds), Instant.now());

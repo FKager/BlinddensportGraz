@@ -1,8 +1,9 @@
 package it.a11y.blindensport.webui.members;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.node.MissingNode;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.node.MissingNode;
 import org.junit.jupiter.api.Test;
 
 import java.time.Instant;
@@ -17,7 +18,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** Ports of RootCLI's MemberStoreTests / MemberPrivateTests (row mapping, no network). */
 class MemberMappingTest {
-    private static final ObjectMapper JSON = new ObjectMapper();
+    private static final ObjectMapper JSON = new JsonMapper();
     private final Instant birth = Dates.parseFlexible("1990-05-03").orElseThrow();
 
     private static JsonNode node(String json) throws Exception {

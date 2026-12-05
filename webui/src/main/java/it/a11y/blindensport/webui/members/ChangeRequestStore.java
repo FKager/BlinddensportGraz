@@ -1,6 +1,6 @@
 package it.a11y.blindensport.webui.members;
 
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 import it.a11y.blindensport.webui.supabase.Postgrest;
 
 import java.time.Instant;
@@ -65,15 +65,15 @@ public final class ChangeRequestStore {
         List<ChangeRequest> result = new ArrayList<>();
         for (JsonNode row : db.select("member_change_requests", "*", order("requested_at.desc"))) {
             Map<String, String> fields = new LinkedHashMap<>();
-            FIELD_LABELS.keySet().forEach(k -> fields.put(k, row.path(k).asText("")));
+            FIELD_LABELS.keySet().forEach(k -> fields.put(k, row.path(k).asString("")));
             result.add(new ChangeRequest(
-                    row.path("id").asText(),
-                    row.path("member_id").asText().toUpperCase(Locale.ROOT),
-                    row.path("requested_by").asText(""),
-                    Dates.parseTimestamp(row.path("requested_at").asText(null)).orElse(null),
-                    row.path("status").asText(PENDING),
-                    row.path("reviewed_by").asText(""),
-                    Dates.parseTimestamp(row.path("reviewed_at").asText(null)).orElse(null),
+                    row.path("id").asString(),
+                    row.path("member_id").asString().toUpperCase(Locale.ROOT),
+                    row.path("requested_by").asString(""),
+                    Dates.parseTimestamp(row.path("requested_at").asString(null)).orElse(null),
+                    row.path("status").asString(PENDING),
+                    row.path("reviewed_by").asString(""),
+                    Dates.parseTimestamp(row.path("reviewed_at").asString(null)).orElse(null),
                     fields));
         }
         return result;

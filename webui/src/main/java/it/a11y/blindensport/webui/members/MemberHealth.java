@@ -1,6 +1,6 @@
 package it.a11y.blindensport.webui.members;
 
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -46,9 +46,9 @@ public record MemberHealth(
 
     public static MemberHealth fromRow(JsonNode row) {
         return new MemberHealth(
-                row.path("disability_type").asText(""),
-                row.path("disability_class").asText(""),
-                row.path("disability_cause").asText(""),
+                row.path("disability_type").asString(""),
+                row.path("disability_class").asString(""),
+                row.path("disability_cause").asString(""),
                 row.hasNonNull("consent_data_transfer") ? row.get("consent_data_transfer").asBoolean() : null,
                 row.hasNonNull("consent_photos") ? row.get("consent_photos").asBoolean() : null);
     }

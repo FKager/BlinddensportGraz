@@ -1,6 +1,6 @@
 package it.a11y.blindensport.webui.members;
 
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 
 import java.time.Instant;
 import java.util.LinkedHashMap;
@@ -61,25 +61,25 @@ public record MemberRecord(
     /** From a {@code members} row and its {@code member_contacts} row (missing node if none). */
     public static MemberRecord fromRows(JsonNode member, JsonNode contact) {
         return new MemberRecord(
-                member.path("id").asText("").toUpperCase(Locale.ROOT),
-                member.path("first_name").asText(""),
-                member.path("last_name").asText(""),
-                contact.path("street").asText(""),
-                contact.path("zip").asText(""),
-                contact.path("city").asText(""),
-                contact.path("country").asText(""),
-                contact.path("email").asText(""),
-                contact.path("phone").asText(""),
-                member.path("member_number").asText(""),
-                Dates.parseTimestamp(member.path("joined_at").asText(null)).orElse(Instant.now()),
-                contact.path("notes").asText(""),
-                contact.path("gender").asText(""),
-                contact.path("title").asText(""),
-                member.path("sport_id").asText(""),
-                member.path("default_function").asText(""),
+                member.path("id").asString("").toUpperCase(Locale.ROOT),
+                member.path("first_name").asString(""),
+                member.path("last_name").asString(""),
+                contact.path("street").asString(""),
+                contact.path("zip").asString(""),
+                contact.path("city").asString(""),
+                contact.path("country").asString(""),
+                contact.path("email").asString(""),
+                contact.path("phone").asString(""),
+                member.path("member_number").asString(""),
+                Dates.parseTimestamp(member.path("joined_at").asString(null)).orElse(Instant.now()),
+                contact.path("notes").asString(""),
+                contact.path("gender").asString(""),
+                contact.path("title").asString(""),
+                member.path("sport_id").asString(""),
+                member.path("default_function").asString(""),
                 member.path("member_of_gvsc").asBoolean(true),
                 MemberPrivate.EMPTY,
-                member.path("status").asText(null));
+                member.path("status").asString(null));
     }
 
     public Map<String, Object> memberRow() {

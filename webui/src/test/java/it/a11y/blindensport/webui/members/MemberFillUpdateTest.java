@@ -1,6 +1,7 @@
 package it.a11y.blindensport.webui.members;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import org.junit.jupiter.api.Test;
 
 import java.time.Instant;
@@ -14,7 +15,7 @@ class MemberFillUpdateTest {
     private static final Instant JOINED = Instant.parse("2020-01-01T00:00:00Z");
 
     private static MemberBulkInput input(String json) throws Exception {
-        return new ObjectMapper().readValue(json, MemberBulkInput.class);
+        return new JsonMapper().readValue(json, MemberBulkInput.class);
     }
 
     private static MemberRecord anna(String city, String email, MemberPrivate privateData) {

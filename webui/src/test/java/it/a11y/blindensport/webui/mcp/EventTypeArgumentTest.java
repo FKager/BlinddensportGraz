@@ -1,6 +1,7 @@
 package it.a11y.blindensport.webui.mcp;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import com.github.tomakehurst.wiremock.WireMockServer;
 import it.a11y.blindensport.webui.club.ClubStore;
 import it.a11y.blindensport.webui.supabase.Postgrest;
@@ -33,7 +34,7 @@ class EventTypeArgumentTest {
                         [{"id":"1","name":"Training","behavior":"training","is_active":true,"sort_order":10},
                          {"id":"2","name":"Turnier","behavior":"tournament","is_active":true,"sort_order":20},
                          {"id":"3","name":"Kurs","behavior":"event","is_active":true,"sort_order":30}]""")));
-        club = new ClubStore(new Postgrest(new SupabaseHttp(mock.baseUrl(), new ObjectMapper()), "anon", () -> "t"),
+        club = new ClubStore(new Postgrest(new SupabaseHttp(mock.baseUrl(), new JsonMapper()), "anon", () -> "t"),
                 UUID.randomUUID());
     }
 
